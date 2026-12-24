@@ -1,6 +1,6 @@
 # Project status (24 December 2026)
 
-Batches 1 to 5 are coded. Next: Batch 6 (see `DEVELOPMENT_ROADMAP.md`).
+Batches 1 to 6 are coded. Next: Batch 7 (see `DEVELOPMENT_ROADMAP.md`).
 
 **Verification so far:** backend and web compile; the mobile app type-checks and bundles for Android but has not run on a device or emulator; the API was started against a local PostgreSQL and the main allow and deny flows walked through by script; web pages opened once in a headless browser. This is a startup check, **not testing**. No test suite exists.
 
@@ -18,3 +18,6 @@ Weekly bookable hours · doctor leave that cancels and notifies only on request 
 
 ## Batch 5 (17)
 Record-sharing requests and grants with expiry · revocation · doctor view of the shared record · consultation notes with version history · vitals · signing and reasoned amendments · sensitive visits · prescriptions that cannot be edited · allergy name warning · prescription cancellation · public prescription check · referrals · follow-up reminders on the dashboard · patient visit records with printing · copy medicines to current list · visits and prescriptions on the timeline and mobile · clinic told when a patient cancels
+
+## Batch 6 (18)
+Video, phone and home-visit booking · remote-consultation consent · encrypted home address and call-back number · doctor-supplied video link shown near the visit time · home visit "on the way" · consultation type on records and prescription check · online payment adapter with signed, repeat-safe webhook (sandbox only) · receipts · payments recorded at the clinic · day's collections · refund-due tracking · waiting list with a 30-minute held slot passed to the next person · view and leave the waiting list · visit and follow-up reminders · notification preferences · SMS/email outbox with retries (log sender only) · unread count · clinic waiting-list view

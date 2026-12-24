@@ -31,8 +31,11 @@ public class Slots {
         this.db = db;
     }
 
-    /** Empty unless the doctor and facility are currently listed, linked, and offer in-person visits. */
-    public List<Slot> open(UUID affiliationId, LocalDate day) {
+    /**
+     * Empty unless the doctor and facility are currently listed and linked, and offer the mode (any if null).
+     * Times held for someone on the waiting list are shown only to that patient.
+     */
+    public List<Slot> open(UUID affiliationId, LocalDate day, String mode, UUID forPatient) {
         LocalDate today = LocalDate.now(ZONE);
         if (day.isBefore(today) || day.isAfter(today.plusDays(DAYS_AHEAD))) {
             return List.of();
@@ -40,8 +43,8 @@ public class Slots {
         var doctor = db.sql("""
                         select p.id, p.registration_valid_until from affiliation a
                         join listed_practitioner p on p.id = a.practitioner_id join listed_facility f on f.id = a.facility_id
-                        where a.id = ? and a.status = 'ACTIVE' and 'IN_PERSON' = any(a.modes)""")
-                .param(affiliationId)
+                        where a.id = :a and a.status = 'ACTIVE' and (cast(:mode as text) is null or :mode = any(a.modes))""")
+                .param("a", affiliationId).param("mode", mode, java.sql.Types.VARCHAR)
                 .query((rs, i) -> new Doctor(rs.getObject(1, UUID.class), rs.getObject(2, LocalDate.class))).optional();
         if (doctor.isEmpty() || (doctor.get().validUntil() != null && day.isAfter(doctor.get().validUntil()))) {
             return List.of();
@@ -59,13 +62,21 @@ public class Slots {
                 .params(doctor.get().id(), Timestamp.from(day.atStartOfDay(ZONE).toInstant()),
                         Timestamp.from(day.plusDays(1).atStartOfDay(ZONE).toInstant()))
                 .query((rs, i) -> new Slot(rs.getTimestamp(1).toInstant(), rs.getTimestamp(2).toInstant())).list();
+        taken = new ArrayList<>(taken);
+        taken.addAll(db.sql("""
+                        select w.offered_starts_at, w.offered_ends_at from waitlist w join affiliation a on a.id = w.affiliation_id
+                        where a.practitioner_id = :doctor and w.status = 'OFFERED' and w.offer_expires_at > now()
+                          and (cast(:patient as uuid) is null or w.patient_id <> :patient)""")
+                .param("doctor", doctor.get().id()).param("patient", forPatient, java.sql.Types.OTHER)
+                .query((rs, i) -> new Slot(rs.getTimestamp(1).toInstant(), rs.getTimestamp(2).toInstant())).list());
+        List<Slot> busy = taken;
         Instant now = Instant.now();
         TreeMap<Instant, Slot> open = new TreeMap<>();
         for (Rule r : rules(affiliationId, day.getDayOfWeek().getValue())) {
             for (int m = r.start().toSecondOfDay() / 60; m + r.minutes() <= r.end().toSecondOfDay() / 60; m += r.minutes()) {
                 Instant start = day.atTime(m / 60, m % 60).atZone(ZONE).toInstant();
                 Instant end = start.plusSeconds(r.minutes() * 60L);
-                if (start.isAfter(now) && taken.stream().noneMatch(t -> start.isBefore(t.endsAt()) && end.isAfter(t.startsAt()))) {
+                if (start.isAfter(now) && busy.stream().noneMatch(t -> start.isBefore(t.endsAt()) && end.isAfter(t.startsAt()))) {
                     open.put(start, new Slot(start, end));
                 }
             }

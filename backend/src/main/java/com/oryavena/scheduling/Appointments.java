@@ -3,6 +3,7 @@ package com.oryavena.scheduling;
 import com.oryavena.audit.AuditService;
 import com.oryavena.notification.Notifications;
 import com.oryavena.patient.PatientAccess;
+import com.oryavena.payment.Payments;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +20,12 @@ public class Appointments {
     private final Notifications notifications;
     private final AuditService audit;
 
-    public Appointments(JdbcClient db, Notifications notifications, AuditService audit) {
+    private final Payments payments;
+    private final Waitlist waitlist;
+
+    public Appointments(JdbcClient db, Notifications notifications, AuditService audit, Payments payments, Waitlist waitlist) {
+        this.payments = payments;
+        this.waitlist = waitlist;
         this.db = db;
         this.notifications = notifications;
         this.audit = audit;
@@ -36,12 +42,23 @@ public class Appointments {
 
     /** The patient, a minor's guardians, and a caregiver who booked and still has appointment access. */
     public void tellPatient(UUID appointmentId, String what) {
-        var info = db.sql("""
+        patientUsers(appointmentId).forEach(user -> notifications.send(user, about(appointmentId, what), "/appointments"));
+    }
+
+    public void remind(UUID appointmentId, String what) {
+        patientUsers(appointmentId).forEach(user -> notifications.remind(user, about(appointmentId, what), "/appointments"));
+    }
+
+    private String about(UUID appointmentId, String what) {
+        return db.sql("""
                         select p.display_name, a.starts_at from appointment a join practitioner p on p.id = a.practitioner_id
                         where a.id = ?""").param(appointmentId)
                 .query((rs, i) -> what + ": " + rs.getString(1) + ", "
                         + WHEN.format(rs.getTimestamp(2).toInstant().atZone(Slots.ZONE))).single();
-        db.sql("""
+    }
+
+    private List<UUID> patientUsers(UUID appointmentId) {
+        return db.sql("""
                         select p.owner_user_id from appointment a join patient p on p.id = a.patient_id
                         where a.id = :a and p.owner_user_id is not null
                         union select g.user_id from appointment a join patient p on p.id = a.patient_id
@@ -51,8 +68,7 @@ public class Appointments {
                           on d.patient_id = a.patient_id and d.grantee_user_id = a.booked_by
                           where a.id = :a and d.revoked_at is null and d.accepted_at is not null and d.expires_at > now()
                             and 'APPOINTMENTS' = any(d.scopes)""".formatted(PatientAccess.MINOR))
-                .param("a", appointmentId).query(UUID.class).list()
-                .forEach(user -> notifications.send(user, info, "/appointments"));
+                .param("a", appointmentId).query(UUID.class).list();
     }
 
     /** Cancels a booked or checked-in appointment; returns false if it was not in a cancellable state. */
@@ -66,6 +82,7 @@ public class Appointments {
         if (n == 0) {
             return false;
         }
+        payments.onCancelled(appointmentId, by.equals("PROVIDER"));
         event(appointmentId, actor, "CANCELLED");
         if (by.equals("PROVIDER")) {
             tellPatient(appointmentId, "Cancelled by the provider. Please book another time");
@@ -75,21 +92,13 @@ public class Appointments {
                             where a.id = ?""").param(appointmentId)
                     .query((rs, i) -> Map.entry(rs.getObject(1, UUID.class), WHEN.format(rs.getTimestamp(2).toInstant().atZone(Slots.ZONE))))
                     .list().forEach(e -> notifications.send(e.getKey(), "A patient cancelled: " + e.getValue(), "/desk"));
+            db.sql("select affiliation_id, starts_at, ends_at from appointment where id = ? and not walk_in and starts_at > now()")
+                    .param(appointmentId)
+                    .query((rs, i) -> Map.entry(rs.getObject(1, UUID.class),
+                            new Slots.Slot(rs.getTimestamp(2).toInstant(), rs.getTimestamp(3).toInstant())))
+                    .list().forEach(s -> waitlist.offer(s.getKey(), s.getValue().startsAt(), s.getValue().endsAt()));
         }
-        offerSlot(appointmentId);
         return true;
-    }
-
-    /** Tells waiting patients that a time opened. It is not held for them. */
-    private void offerSlot(UUID appointmentId) {
-        db.sql("""
-                        update waitlist w set status = 'NOTIFIED' from appointment a
-                        where a.id = ? and w.affiliation_id = a.affiliation_id and w.status = 'WAITING' and a.starts_at > now()
-                          and w.day = (a.starts_at at time zone 'Asia/Kolkata')::date
-                        returning w.created_by""")
-                .param(appointmentId).query(UUID.class).list()
-                .forEach(user -> notifications.send(user, "A time opened on a day you are waiting for. Book soon; it is not held.",
-                        "/appointments"));
     }
 
     /**

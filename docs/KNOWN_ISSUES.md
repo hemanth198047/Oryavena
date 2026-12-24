@@ -2,6 +2,7 @@
 
 Release blockers for any real user:
 - No SMS or email provider. Without the development log sender, registration and password reset cannot complete.
+- No payment provider. Online payment exists only as a development sandbox that moves no money.
 - Uploaded files are not virus-scanned (shown as such in the app).
 - No clinical, legal or privacy review. Emergency numbers are unverified per region.
 - No automated tests yet (by owner decision, after coding is complete).
@@ -23,10 +24,8 @@ Discovery (Batch 3):
 - No reminders before a registration expires; reviewers see it in the queue 60 days ahead.
 
 Appointments (Batch 4):
-- In-person visits only, paid at the clinic. Online and home visits and payments come in Batch 6.
-- Notifications are in-app only: no SMS, email or push, and no reminders. 
+- No push notifications; SMS and email are not connected. 
 - Times are India time only.
-- A waiting-list alert does not hold the slot.
 - A doctor cannot book a follow-up on a patient's behalf, and walk-ins are not linked to a patient record.
 - Front-desk staff see patient names in the queue without two-step sign-in being required.
 
@@ -37,6 +36,15 @@ Clinical records (Batch 5):
 - Sharing covers health entries and signed visit records, not documents, and is per doctor, not per clinic.
 - A doctor keeps access to visit notes they wrote. Walk-ins without an account cannot have notes.
 - No clinical templates or diagnosis coding. Printing uses the browser's print of the page.
+
+Consultations and payments (Batch 6):
+- No video runs inside Oryavena: the doctor pastes a link from another service, which has its own privacy terms. No in-app chat.
+- Telemedicine rules (prescribing limits by consultation type, identity checks, record of consent wording) are not reviewed.
+- Home visits have no service area, travel time or location tracking.
+- Refunds are not sent anywhere: the clinic returns money itself and marks it. Patient cancellations inside 2 hours are not marked for refund; this policy is an assumption to confirm.
+- No invoices with tax, clinic settlement, platform commission or partial refunds.
+- The mobile app books clinic visits only and cannot pay online.
+- Background jobs (reminders, held-slot expiry, message sending) run inside the API process.
 
 Mobile app:
 - Type-checked and bundled for Android only; never run on a device or emulator, and no store build.

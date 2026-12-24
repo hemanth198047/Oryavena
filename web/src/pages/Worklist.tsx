@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { Action, Field, Form, List, pretty, Problem, Row, Select, useLoad } from '../ui'
-import { clock, today } from './Booking'
+import { clock, MODE_NAMES, today } from './Booking'
+import { rupees } from '../directory'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -19,12 +20,26 @@ function Queue({ list }: { list: Row }) {
         return (
           <div>
             {a.token && <strong>Token {a.token} · </strong>}{a.walkIn ? 'Walk-in' : clock(a.startsAt)} · {a.patient} <span className="tag">{pretty(a.status)}</span>
+            {a.mode !== 'IN_PERSON' && <span className="tag">{MODE_NAMES[a.mode]}</span>}
+            {a.paymentStatus && <span className="tag">{pretty(a.paymentStatus)}</span>}
+            {a.visitDetail && <div>{a.visitDetail}</div>}
+            {a.meetingUrl && <div><a href={a.meetingUrl} target="_blank" rel="noreferrer">Open video call</a></div>}
             {a.reason && <div className="muted">{a.reason}</div>}
             <div className="row wrap">
               {a.status === 'BOOKED' && date === today() && <Action label="Arrived" run={() => act('check-in')} />}
               {a.status === 'BOOKED' && new Date(a.startsAt) < new Date() && <Action label="Did not come" confirm="Mark as no-show?" run={() => act('no-show')} />}
               {list.isDoctor && a.status === 'CHECKED_IN' && <Action label="Start" run={() => act('start')} />}
               {list.isDoctor && a.status === 'IN_CONSULTATION' && <Action label="Complete" run={() => act('complete')} />}
+              {list.isDoctor && a.mode === 'VIDEO' && ['BOOKED', 'CHECKED_IN', 'IN_CONSULTATION'].includes(a.status) && <Action label="Set video link" run={async () => {
+                const url = window.prompt('Paste the https link from your video service', a.meetingUrl ?? 'https://')
+                if (!url) return
+                await api('PUT', `/provider/appointments/${a.id}/meeting-link`, { url }); refresh()
+              }} />}
+              {a.mode === 'HOME_VISIT' && !a.onTheWay && ['BOOKED', 'CHECKED_IN'].includes(a.status) && <Action label="On the way" run={() => act('on-the-way')} />}
+              {!a.paymentStatus && a.feeMinor > 0 && a.status !== 'CANCELLED' && (['CASH', 'UPI_AT_CLINIC', 'CARD_AT_CLINIC'] as const).map(method =>
+                <Action key={method} label={`${{ CASH: 'Cash', UPI_AT_CLINIC: 'UPI', CARD_AT_CLINIC: 'Card' }[method]} received`}
+                  confirm={`Record ${rupees(a.feeMinor)} received from ${a.patient}?`}
+                  run={async () => { await api('POST', `/provider/appointments/${a.id}/payment-received`, { method }); refresh() }} />)}
               {(a.status === 'BOOKED' || a.status === 'CHECKED_IN') && <Action danger label="Cancel" run={async () => {
                 const reason = window.prompt('Reason shown to the patient')
                 if (!reason) return
@@ -41,6 +56,18 @@ function Queue({ list }: { list: Row }) {
           <Field label="Patient name" name="name" required maxLength={120} />
         </Form>
       </>}
+      <h2>Waiting list for this date</h2>
+      <List key={`w${date}`} path={`${base}/waitlist?date=${date}`} empty="Nobody is waiting." refreshKey={n}>{w =>
+        <>{w.patient} <span className="tag">{w.status === 'OFFERED' ? 'Time held' : 'Waiting'}</span></>}
+      </List>
+      <h2>Payments on this date and refunds due</h2>
+      <List key={`p${date}`} path={`${base}/payments?date=${date}`} empty="None." refreshKey={n}>{p =>
+        <div className="row">
+          <div>{p.patient} · {rupees(p.amountMinor)} · {pretty(p.method)} · receipt {p.receiptNo} <span className="tag">{pretty(p.status)}</span></div>
+          {p.status === 'REFUND_DUE' && <Action label="Money returned" confirm="Confirm you have returned the money?"
+            run={async () => { await api('POST', `/provider/payments/${p.id}/refunded`); refresh() }} />}
+        </div>}
+      </List>
       <h2>Running late</h2>
       <Form submit="Tell patients" done="Saved." onSubmit={async v => { await api('PUT', `${base}/delay`, { day: date, minutes: Number(v.minutes) }) }}>
         <Field label="Minutes late on the selected date (0 to clear)" name="minutes" type="number" min={0} max={480} required />

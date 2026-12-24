@@ -3,6 +3,8 @@ package com.oryavena.scheduling;
 import com.oryavena.common.ApiException;
 import com.oryavena.patient.PatientAccess;
 import com.oryavena.patient.Scope;
+import com.oryavena.payment.Payments;
+import com.oryavena.security.Crypto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -12,6 +14,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.*;
@@ -21,7 +24,9 @@ import java.util.*;
 @RequestMapping("/api/v1")
 public class BookingController {
     record Book(@NotNull UUID affiliationId, @NotNull Instant startsAt, @Size(max = 300) String reason,
-                @NotBlank @Size(max = 60) String idempotencyKey) {
+                @NotBlank @Size(max = 60) String idempotencyKey,
+                @Pattern(regexp = "IN_PERSON|VIDEO|AUDIO|HOME_VISIT") String mode,
+                @Size(max = 500) String visitDetail, Boolean remoteConsent) {
     }
     record Move(@NotNull Instant startsAt, @NotBlank @Size(max = 60) String idempotencyKey) {
     }
@@ -37,7 +42,15 @@ public class BookingController {
     private final Slots slots;
     private final Appointments appointments;
 
-    public BookingController(JdbcClient db, PatientAccess access, Slots slots, Appointments appointments) {
+    private final Payments payments;
+    private final Crypto crypto;
+    private final Waitlist waiting;
+
+    public BookingController(JdbcClient db, PatientAccess access, Slots slots, Appointments appointments, Payments payments,
+                             Crypto crypto, Waitlist waiting) {
+        this.payments = payments;
+        this.crypto = crypto;
+        this.waiting = waiting;
         this.db = db;
         this.access = access;
         this.slots = slots;
@@ -48,23 +61,52 @@ public class BookingController {
     @GetMapping("/public/doctors/{doctorId}/booking-places")
     List<Map<String, Object>> places(@PathVariable UUID doctorId) {
         return db.sql("""
-                        select a.id "affiliationId", f.name, f.city, a.fee_minor "feeMinor"
+                        select a.id "affiliationId", f.name, f.city, a.fee_minor "feeMinor",
+                               array_to_string(a.modes, ',') "modes"
                         from affiliation a join listed_facility f on f.id = a.facility_id
                         join listed_practitioner p on p.id = a.practitioner_id
-                        where p.id = ? and a.status = 'ACTIVE' and 'IN_PERSON' = any(a.modes) order by f.name""")
+                        where p.id = ? and a.status = 'ACTIVE' order by f.name""")
                 .param(doctorId).query().listOfRows();
     }
 
     @GetMapping("/public/affiliations/{affiliationId}/slots")
     List<Slots.Slot> slots(@PathVariable UUID affiliationId,
-                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-        return slots.open(affiliationId, date);
+                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                           @RequestParam(required = false) String mode) {
+        return slots.open(affiliationId, date, mode, null);
+    }
+
+    /** Includes any time currently held for this patient. */
+    @GetMapping("/patients/{patientId}/waitlist")
+    List<Map<String, Object>> waiting(@PathVariable UUID patientId) {
+        access.read(patientId, Scope.APPOINTMENTS);
+        return db.sql("""
+                        select w.id, w.affiliation_id "affiliationId", w.day, w.status, w.offered_starts_at "offeredStartsAt",
+                               w.offer_expires_at "offerExpiresAt", p.display_name "doctor", f.name "facility",
+                               array_to_string(a.modes, ',') "modes"
+                        from waitlist w join affiliation a on a.id = w.affiliation_id
+                        join practitioner p on p.id = a.practitioner_id join facility f on f.id = a.facility_id
+                        where w.patient_id = ? and (w.status = 'WAITING' or (w.status = 'OFFERED' and w.offer_expires_at > now()))
+                        order by w.day""").param(patientId).query().listOfRows();
+    }
+
+    @DeleteMapping("/patients/{patientId}/waitlist/{id}")
+    @Transactional
+    void leaveWaitlist(@PathVariable UUID patientId, @PathVariable UUID id) {
+        access.write(patientId, Scope.APPOINTMENTS);
+        var row = db.sql("select affiliation_id, status, offered_starts_at, offered_ends_at from waitlist where id = ? and patient_id = ? for update")
+                .params(id, patientId).query().listOfRows().stream().findFirst().orElseThrow(() -> ApiException.notFound("Entry"));
+        db.sql("update waitlist set status = 'LEFT' where id = ?").param(id).update();
+        if ("OFFERED".equals(row.get("status"))) {
+            waiting.offer((UUID) row.get("affiliation_id"), ((Timestamp) row.get("offered_starts_at")).toInstant(),
+                    ((Timestamp) row.get("offered_ends_at")).toInstant());
+        }
     }
 
     @GetMapping("/patients/{patientId}/appointments")
     List<Map<String, Object>> list(@PathVariable UUID patientId) {
         access.read(patientId, Scope.APPOINTMENTS);
-        return db.sql("""
+        var rows = db.sql("""
                         select a.id, a.affiliation_id "affiliationId", p.id "doctorId", p.display_name "doctor",
                                f.name "facility", f.phone, a.starts_at "startsAt", a.status, a.reason, a.fee_minor "feeMinor",
                                a.token, a.cancel_reason "cancelReason", a.cancelled_by "cancelledBy", q.delay_minutes "delayMinutes",
@@ -72,14 +114,25 @@ public class BookingController {
                                  (select count(*) from appointment b where b.affiliation_id = a.affiliation_id
                                     and b.queue_date = a.queue_date and b.status in ('CHECKED_IN','IN_CONSULTATION')
                                     and b.token < a.token) end "ahead",
-                               r.id is not null "reviewed"
-                        from appointment a join practitioner p on p.id = a.practitioner_id
+                               r.id is not null "reviewed", a.mode, a.visit_detail "visitDetail", a.on_the_way_at "onTheWayAt",
+                               case when a.status <> 'CANCELLED' and now() between a.starts_at - interval '15 minutes'
+                                      and a.ends_at + interval '1 hour' then a.meeting_url end "meetingUrl",
+                               pay.status "paymentStatus"
+                        from appointment a
+                        left join lateral (select status from payment where appointment_id = a.id and status <> 'FAILED'
+                                           order by created_at desc limit 1) pay on true join practitioner p on p.id = a.practitioner_id
                         join facility f on f.id = a.facility_id
                         left join queue_counter q on q.affiliation_id = a.affiliation_id
                           and q.day = (a.starts_at at time zone 'Asia/Kolkata')::date
                         left join review r on r.appointment_id = a.id
                         where a.patient_id = ? order by a.starts_at desc limit 100""")
                 .param(patientId).query().listOfRows();
+        rows.forEach(r -> {
+            if (r.get("visitDetail") != null) {
+                r.put("visitDetail", new String(crypto.decrypt((byte[]) r.get("visitDetail")), StandardCharsets.UTF_8));
+            }
+        });
+        return rows;
     }
 
     @PostMapping("/patients/{patientId}/appointments")
@@ -92,30 +145,54 @@ public class BookingController {
         if (repeat.isPresent()) {
             return Map.of("id", repeat.get());
         }
-        return Map.of("id", create(patientId, body.affiliationId(), body.startsAt(), body.reason(),
-                body.idempotencyKey(), who.userId(), null));
+        String mode = body.mode() == null ? "IN_PERSON" : body.mode();
+        boolean remote = mode.equals("VIDEO") || mode.equals("AUDIO");
+        if (remote && !Boolean.TRUE.equals(body.remoteConsent())) {
+            throw ApiException.badRequest("CONSENT_REQUIRED", "Confirm that you agree to a remote consultation.");
+        }
+        String detail = body.visitDetail() == null ? "" : body.visitDetail().strip();
+        if ((mode.equals("HOME_VISIT") || mode.equals("AUDIO")) && detail.length() < 8) {
+            throw ApiException.badRequest("DETAIL_REQUIRED", mode.equals("AUDIO") ? "Give the number the doctor should call."
+                    : "Give the full address for the home visit.");
+        }
+        byte[] stored = detail.isEmpty() || mode.equals("IN_PERSON") || mode.equals("VIDEO") ? null
+                : crypto.encrypt(detail.getBytes(StandardCharsets.UTF_8));
+        UUID id = create(patientId, body.affiliationId(), body.startsAt(), mode, body.reason(), body.idempotencyKey(),
+                who.userId(), null);
+        db.sql("update appointment set visit_detail = ?, remote_consent_at = case when ? then now() end where id = ?")
+                .params(stored, remote, id).update();
+        return Map.of("id", id);
     }
 
-    private UUID create(UUID patientId, UUID affiliationId, Instant startsAt, String reason, String key, UUID me, UUID from) {
-        Slots.Slot slot = slots.open(affiliationId, startsAt.atZone(Slots.ZONE).toLocalDate()).stream()
+    private UUID create(UUID patientId, UUID affiliationId, Instant startsAt, String mode, String reason, String key, UUID me,
+                        UUID from) {
+        Slots.Slot slot = slots.open(affiliationId, startsAt.atZone(Slots.ZONE).toLocalDate(), mode, patientId).stream()
                 .filter(s -> s.startsAt().equals(startsAt)).findFirst().orElseThrow(BookingController::taken);
         UUID id = UUID.randomUUID();
         try {
             db.sql("""
                             insert into appointment(id, patient_id, affiliation_id, practitioner_id, facility_id, starts_at,
-                              ends_at, status, reason, fee_minor, booked_by, idempotency_key, rescheduled_from)
-                            select ?, ?, a.id, a.practitioner_id, a.facility_id, ?, ?, 'BOOKED', ?, a.fee_minor, ?, ?, ?
+                              ends_at, status, reason, fee_minor, booked_by, idempotency_key, rescheduled_from, mode)
+                            select ?, ?, a.id, a.practitioner_id, a.facility_id, ?, ?, 'BOOKED', ?, a.fee_minor, ?, ?, ?, ?
                             from affiliation a where a.id = ?""")
                     .params(id, patientId, Timestamp.from(slot.startsAt()), Timestamp.from(slot.endsAt()), reason, me, key,
-                            from, affiliationId)
+                            from, mode, affiliationId)
                     .update();
         } catch (DataIntegrityViolationException e) {
             throw taken();
         }
         appointments.event(id, me, "BOOKED");
         appointments.tellPatient(id, "Appointment booked");
-        db.sql("update waitlist set status = 'CLOSED' where patient_id = ? and affiliation_id = ? and day = ? and status <> 'CLOSED'")
-                .params(patientId, affiliationId, startsAt.atZone(Slots.ZONE).toLocalDate()).update();
+        // Booking a different time than the one held releases the hold to the next person.
+        db.sql("""
+                        update waitlist set status = 'BOOKED' where patient_id = ? and affiliation_id = ? and day = ?
+                          and status in ('WAITING','OFFERED')
+                        returning offered_starts_at, offered_ends_at""")
+                .params(patientId, affiliationId, startsAt.atZone(Slots.ZONE).toLocalDate())
+                .query().listOfRows().stream()
+                .filter(w -> w.get("offered_starts_at") != null && !((Timestamp) w.get("offered_starts_at")).toInstant().equals(startsAt))
+                .forEach(w -> waiting.offer(affiliationId, ((Timestamp) w.get("offered_starts_at")).toInstant(),
+                        ((Timestamp) w.get("offered_ends_at")).toInstant()));
         return id;
     }
 
@@ -124,12 +201,22 @@ public class BookingController {
     @Transactional
     Map<String, UUID> reschedule(@PathVariable UUID patientId, @PathVariable UUID id, @Valid @RequestBody Move body) {
         var who = access.write(patientId, Scope.APPOINTMENTS);
-        var old = db.sql("select affiliation_id, reason from appointment where id = ? and patient_id = ? and status = 'BOOKED' and starts_at > now()")
+        var old = db.sql("""
+                        select affiliation_id, reason, mode, visit_detail, remote_consent_at from appointment
+                        where id = ? and patient_id = ? and status = 'BOOKED' and starts_at > now()""")
                 .params(id, patientId).query().listOfRows().stream().findFirst()
                 .orElseThrow(() -> ApiException.conflict("NOT_MOVABLE", "Only an upcoming booking can be moved.", "Refresh the list."));
+        // Cancel, take the new time, then move the payment. All one transaction.
+        var paid = db.sql("select id, status from payment where appointment_id = ? and status in ('PENDING','PAID')")
+                .param(id).query().listOfRows();
         appointments.cancel(id, who.userId(), "PATIENT", "Rescheduled");
-        return Map.of("id", create(patientId, (UUID) old.get("affiliation_id"), body.startsAt(), (String) old.get("reason"),
-                body.idempotencyKey(), who.userId(), id));
+        UUID next = create(patientId, (UUID) old.get("affiliation_id"), body.startsAt(), (String) old.get("mode"),
+                (String) old.get("reason"), body.idempotencyKey(), who.userId(), id);
+        db.sql("update appointment set visit_detail = ?, remote_consent_at = ? where id = ?")
+                .params(old.get("visit_detail"), old.get("remote_consent_at"), next).update();
+        paid.forEach(p -> db.sql("update payment set appointment_id = ?, status = ? where id = ?")
+                .params(next, p.get("status"), p.get("id")).update());
+        return Map.of("id", next);
     }
 
     @PostMapping("/patients/{patientId}/appointments/{id}/cancel")

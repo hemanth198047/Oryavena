@@ -15,7 +15,7 @@ export default function Verify() {
       </div>
       {rx && <div className="card" role="status">
         <h2>{rx.status === 'ISSUED' ? 'Issued through Oryavena' : `${pretty(rx.status)}: do not dispense`}</h2>
-        <p>{rx.doctor} · {rx.council} {rx.registrationNumber} · {day(rx.issuedAt)}</p>
+        <p>{rx.doctor} · {rx.council} {rx.registrationNumber} · {day(rx.issuedAt)} · consultation: {pretty(rx.consultation)}</p>
         <Medicines items={rx.items} />
         <p className="muted">This confirms what was issued. It does not show the patient's name or whether it has already been dispensed, and it is not a legally certified digital signature.</p>
       </div>}

@@ -1,4 +1,6 @@
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { api } from './api'
 import { useAuth } from './auth'
 import { PersonPicker, PersonProvider, usePerson } from './person'
 import Auth from './pages/Auth'
@@ -44,10 +46,26 @@ function PatientArea() {
   )
 }
 
+/** Checked on each page change and once a minute. */
+function useUnread(userId?: string) {
+  const [count, setCount] = useState(0)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!userId) return setCount(0)
+    const load = () => { api<{ count: number }>('GET', '/me/notifications/unread').then(r => setCount(r.count), () => {}) }
+    load()
+    const soon = setTimeout(load, 2000)
+    const every = setInterval(load, 60_000)
+    return () => { clearTimeout(soon); clearInterval(every) }
+  }, [userId, pathname])
+  return count
+}
+
 export default function App() {
   const { me, ready, signOut } = useAuth()
+  const unread = useUnread(me?.id)
   const links: [string, string][] = me
-    ? [['/', 'Home'], ['/appointments', 'Appointments'], ['/visits', 'Visits'], ['/notifications', 'Notifications'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
+    ? [['/', 'Home'], ['/appointments', 'Appointments'], ['/visits', 'Visits'], ['/notifications', unread ? `Notifications (${unread})` : 'Notifications'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
       ['/find', 'Find care'], ['/practice', 'My practice'], ['/desk', 'Clinic desk'], ['/consultations', 'Consultations'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
       ...(me.platformAdmin ? [['/platform', 'Platform'] as [string, string]] : [])]
     : [['/find', 'Find care'], ['/', 'Sign in']]

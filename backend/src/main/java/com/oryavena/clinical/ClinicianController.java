@@ -177,7 +177,7 @@ public class ClinicianController {
         Clinician c = clinicians.require();
         Encounter e = own(id, c);
         Map<String, Object> out = new LinkedHashMap<>(db.sql("""
-                        select e.id, e.patient_id "patientId", pt.full_name "patient", a.starts_at "visitAt", a.reason,
+                        select e.id, e.patient_id "patientId", pt.full_name "patient", a.starts_at "visitAt", a.reason, a.mode,
                                e.confidential, e.signed_version "signedVersion"
                         from encounter e join patient pt on pt.id = e.patient_id join appointment a on a.id = e.appointment_id
                         where e.id = ?""").param(id).query().singleRow());

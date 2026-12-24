@@ -137,8 +137,9 @@ public class PatientClinicalController {
     Map<String, Object> verify(@PathVariable String code) {
         var row = db.sql("""
                         select r.id, r.status, r.issued_at "issuedAt", p.display_name "doctor",
-                               p.registration_council "council", p.registration_number "registrationNumber"
-                        from prescription r join practitioner p on p.id = r.practitioner_id where r.verification_code = ?""")
+                               p.registration_council "council", p.registration_number "registrationNumber", a.mode "consultation"
+                        from prescription r join practitioner p on p.id = r.practitioner_id
+                        join encounter e on e.id = r.encounter_id join appointment a on a.id = e.appointment_id where r.verification_code = ?""")
                 .param(code).query().listOfRows();
         if (row.isEmpty()) {
             throw ApiException.notFound("Prescription");

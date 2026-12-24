@@ -76,19 +76,28 @@ export function Home({ person }: { person: Row }) {
 export function Appointments({ person }: { person: Row }) {
   const base = `/patients/${person.id}/appointments`
   const list = useLoad<Row[]>(base)
-  const { error, run } = useAct(list.reload)
+  const waiting = useLoad<Row[]>(`/patients/${person.id}/waitlist`)
+  const { error, run } = useAct(() => { list.reload(); waiting.reload() })
   return (
     <>
       <Title>Appointments</Title>
       <Problem text={error} />
       <Loading {...list} />
+      {waiting.data?.filter(w => w.status === 'OFFERED').map(w => (
+        <Card key={w.id}>
+          <Body>{when(w.offeredStartsAt)} with {w.doctor} is held for you until {ist(w.offerExpiresAt).time}.</Body>
+          {person.canWrite && w.modes.split(',').includes('IN_PERSON') && <Button title="Book this time" onPress={() => run(() =>
+            api('POST', base, { affiliationId: w.affiliationId, startsAt: w.offeredStartsAt, idempotencyKey: `wait-${w.id}-${Date.parse(w.offeredStartsAt)}` }))} />}
+        </Card>))}
       {list.data?.length === 0 && <Body muted>No appointments yet.</Body>}
       {list.data?.map(a => {
         const upcoming = a.status === 'BOOKED' && new Date(a.startsAt) > new Date()
         return (
           <Card key={a.id}>
             <Body>{a.doctor} · {a.status.toLowerCase().replace(/_/g, ' ')}</Body>
-            <Body muted>{when(a.startsAt)} · {a.facility}</Body>
+            <Body muted>{when(a.startsAt)} · {a.facility} · {a.mode.toLowerCase().replace(/_/g, ' ')}</Body>
+            {!!a.paymentStatus && <Body muted>Payment: {a.paymentStatus.toLowerCase().replace(/_/g, ' ')}</Body>}
+            {!!a.meetingUrl && <Button title="Join video call" onPress={() => Linking.openURL(a.meetingUrl)} />}
             {a.status === 'CHECKED_IN' && <Body>Token {a.token} · {a.ahead} ahead of you</Body>}
             {a.delayMinutes > 0 && (upcoming || a.status === 'CHECKED_IN') && <Body>Running about {a.delayMinutes} min late</Body>}
             {a.status === 'BOOKED' && person.canWrite && <Button title="I have arrived" onPress={() => run(() => api('POST', `${base}/${a.id}/check-in`))} />}
@@ -136,10 +145,10 @@ function Book({ person, doctor, onBack, onBooked }: { person: Row; doctor: Row; 
     <>
       <Button quiet title="Back to results" onPress={onBack} />
       <Title>{doctor.name}</Title>
-      <Body muted>Booking for {person.fullName}. Pay at the clinic.</Body>
+      <Body muted>Booking a clinic visit for {person.fullName}. Pay at the clinic. Use the website for video, phone or home visits.</Body>
       <Loading {...places} />
       {places.data?.length === 0 && <Body muted>In-person booking is not offered. Call the clinic.</Body>}
-      {places.data?.map(p => <Times key={p.affiliationId} person={person} place={p} onBooked={onBooked} />)}
+      {places.data?.filter(p => p.modes.split(',').includes('IN_PERSON')).map(p => <Times key={p.affiliationId} person={person} place={p} onBooked={onBooked} />)}
     </>
   )
 }

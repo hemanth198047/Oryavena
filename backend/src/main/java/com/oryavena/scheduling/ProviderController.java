@@ -2,6 +2,7 @@ package com.oryavena.scheduling;
 
 import com.oryavena.audit.AuditService;
 import com.oryavena.common.ApiException;
+import com.oryavena.security.Crypto;
 import com.oryavena.security.CurrentUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -11,6 +12,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.*;
 import java.util.*;
@@ -33,6 +35,10 @@ public class ProviderController {
     }
     record Reason(@NotBlank @Size(max = 300) String reason) {
     }
+    record Link(@NotBlank @Size(max = 500) @Pattern(regexp = "https://\\S+") String url) {
+    }
+    record Received(@NotNull @Pattern(regexp = "CASH|UPI_AT_CLINIC|CARD_AT_CLINIC") String method) {
+    }
 
     private static final String MINE = """
             select a.id, p.display_name "doctor", f.name "facility", (p.user_id = :me) "isDoctor"
@@ -46,7 +52,10 @@ public class ProviderController {
     private final Appointments appointments;
     private final AuditService audit;
 
-    public ProviderController(JdbcClient db, Appointments appointments, AuditService audit) {
+    private final Crypto crypto;
+
+    public ProviderController(JdbcClient db, Appointments appointments, AuditService audit, Crypto crypto) {
+        this.crypto = crypto;
         this.db = db;
         this.appointments = appointments;
         this.audit = audit;
@@ -149,13 +158,106 @@ public class ProviderController {
                                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         boolean doctor = require(id);
         audit.success(CurrentUser.get().userId(), "QUEUE_VIEWED", "AFFILIATION", id, null, null);
-        return db.sql("""
+        var rows = db.sql("""
                         select a.id, coalesce(p.full_name, a.walk_in_name) "patient", a.starts_at "startsAt", a.status,
-                               a.token, a.walk_in "walkIn", case when ? then a.reason end "reason"
+                               a.token, a.walk_in "walkIn", case when ? then a.reason end "reason", a.mode,
+                               a.visit_detail "visitDetail", a.meeting_url "meetingUrl", a.fee_minor "feeMinor",
+                               a.on_the_way_at is not null "onTheWay",
+                               (select status from payment y where y.appointment_id = a.id and y.status <> 'FAILED'
+                                 order by created_at desc limit 1) "paymentStatus"
                         from appointment a left join patient p on p.id = a.patient_id
                         where a.affiliation_id = ? and (a.starts_at at time zone 'Asia/Kolkata')::date = ?
                         order by (a.status = 'IN_CONSULTATION') desc, (a.status = 'CHECKED_IN') desc, a.token, a.starts_at""")
                 .params(doctor, id, date).query().listOfRows();
+        rows.forEach(r -> {
+            if (r.get("visitDetail") != null) {
+                r.put("visitDetail", new String(crypto.decrypt((byte[]) r.get("visitDetail")), StandardCharsets.UTF_8));
+            }
+        });
+        return rows;
+    }
+
+    /** The doctor pastes a link from the video service they use; no video runs inside Oryavena. */
+    @PutMapping("/appointments/{id}/meeting-link")
+    @Transactional
+    void meetingLink(@PathVariable UUID id, @Valid @RequestBody Link body) {
+        if (!require(affiliationOf(id))) {
+            throw ApiException.forbidden();
+        }
+        if (db.sql("update appointment set meeting_url = ? where id = ? and mode = 'VIDEO' and status in ('BOOKED','CHECKED_IN','IN_CONSULTATION')")
+                .params(body.url(), id).update() == 0) {
+            throw ApiException.conflict("NOT_VIDEO", "A link can only be added to an open video visit.", "Refresh the queue.");
+        }
+        appointments.event(id, CurrentUser.get().userId(), "MEETING_LINK_SET");
+        appointments.tellPatient(id, "The video link will open 15 minutes before your visit");
+    }
+
+    @PostMapping("/appointments/{id}/on-the-way")
+    @Transactional
+    void onTheWay(@PathVariable UUID id) {
+        require(affiliationOf(id));
+        if (db.sql("update appointment set on_the_way_at = now() where id = ? and mode = 'HOME_VISIT' and status in ('BOOKED','CHECKED_IN') and on_the_way_at is null")
+                .param(id).update() == 1) {
+            appointments.event(id, CurrentUser.get().userId(), "ON_THE_WAY");
+            appointments.tellPatient(id, "Your home visit is on the way");
+        }
+    }
+
+    /** Records money the clinic received itself. It is a record, not a payment transaction. */
+    @PostMapping("/appointments/{id}/payment-received")
+    @Transactional
+    void paymentReceived(@PathVariable UUID id, @Valid @RequestBody Received body) {
+        require(affiliationOf(id));
+        UUID me = CurrentUser.get().userId();
+        UUID payment = UUID.randomUUID();
+        db.sql("update payment set status = 'FAILED' where appointment_id = ? and status = 'PENDING'").param(id).update();
+        int n = db.sql("""
+                        insert into payment(id, appointment_id, amount_minor, method, status, recorded_by, paid_at, receipt_no)
+                        select ?, a.id, a.fee_minor, ?, 'PAID', ?, now(), nextval('receipt_number') from appointment a
+                        where a.id = ? and a.fee_minor > 0 and a.status <> 'CANCELLED' on conflict do nothing""")
+                .params(payment, body.method(), me, id).update();
+        if (n == 0) {
+            throw ApiException.conflict("NOT_PAYABLE", "Already paid, cancelled, or no fee is listed.", "Refresh the queue.");
+        }
+        audit.success(me, "PAYMENT_RECORDED", "PAYMENT", payment, null, null);
+    }
+
+    @GetMapping("/affiliations/{id}/payments")
+    List<Map<String, Object>> collections(@PathVariable UUID id,
+                                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        require(id);
+        return db.sql("""
+                        select p.id, p.amount_minor "amountMinor", p.method, p.status, p.receipt_no "receiptNo",
+                               coalesce(t.full_name, a.walk_in_name) "patient"
+                        from payment p join appointment a on a.id = p.appointment_id left join patient t on t.id = a.patient_id
+                        where a.affiliation_id = ? and p.status <> 'FAILED' and p.status <> 'PENDING'
+                          and (p.status = 'REFUND_DUE' or (p.paid_at at time zone 'Asia/Kolkata')::date = ?)
+                        order by p.paid_at""").params(id, date).query().listOfRows();
+    }
+
+    /** The clinic confirms it has returned the money. */
+    @PostMapping("/payments/{id}/refunded")
+    @Transactional
+    void refunded(@PathVariable UUID id) {
+        UUID affiliation = db.sql("select a.affiliation_id from payment p join appointment a on a.id = p.appointment_id where p.id = ?")
+                .param(id).query(UUID.class).optional().orElseThrow(ApiException::forbidden);
+        require(affiliation);
+        if (db.sql("update payment set status = 'REFUNDED', refunded_at = now() where id = ? and status = 'REFUND_DUE'")
+                .param(id).update() == 0) {
+            throw ApiException.conflict("NOT_DUE", "No refund is waiting for this payment.", "Refresh.");
+        }
+        audit.success(CurrentUser.get().userId(), "PAYMENT_REFUNDED", "PAYMENT", id, null, null);
+    }
+
+    @GetMapping("/affiliations/{id}/waitlist")
+    List<Map<String, Object>> waitlist(@PathVariable UUID id,
+                                       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        require(id);
+        return db.sql("""
+                        select w.id, p.full_name "patient", w.status, w.created_at "since" from waitlist w
+                        join patient p on p.id = w.patient_id
+                        where w.affiliation_id = ? and w.day = ? and w.status in ('WAITING','OFFERED') order by w.created_at""")
+                .params(id, date).query().listOfRows();
     }
 
     @PostMapping("/affiliations/{id}/walk-ins")

@@ -21,7 +21,7 @@ public class Records {
 
     /** Latest signed version of each visit; drafts are never shown outside their author. */
     public List<Map<String, Object>> signedVisits(UUID patientId, boolean includeConfidential) {
-        var visits = db.sql("select e.id, e.confidential, p.display_name \"doctor\", a.starts_at \"visitAt\", " + VERSION_COLUMNS
+        var visits = db.sql("select e.id, e.confidential, p.display_name \"doctor\", a.starts_at \"visitAt\", a.mode, " + VERSION_COLUMNS
                         + """
                          from encounter e join encounter_version v on v.encounter_id = e.id and v.version = e.signed_version
                         join practitioner p on p.id = e.practitioner_id join appointment a on a.id = e.appointment_id

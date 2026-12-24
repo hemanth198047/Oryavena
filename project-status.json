@@ -4,8 +4,8 @@
   "name": "Oryavena",
   "approvedPhase": "All batches authorised; testing after coding is complete",
   "status": "IN_DEVELOPMENT",
-  "currentBatch": 5,
-  "nextAction": "Batch 6: online and home consultation, notifications, payments, waiting lists",
+  "currentBatch": 6,
+  "nextAction": "Batch 7: pharmacy marketplace, stock and dispensing",
   "modules": {
     "implemented": [
       "identity",
@@ -19,11 +19,11 @@
       "web",
       "scheduling",
       "notifications",
-      "clinical"
+      "clinical",
+      "consultation",
+      "payments"
     ],
     "pending": [
-      "consultation",
-      "payments",
       "pharmacy",
       "diagnostics",
       "hospital",
@@ -37,7 +37,7 @@
     ]
   },
   "progress": {
-    "batchesCoded": 5,
+    "batchesCoded": 6,
     "batchesPlanned": 18,
     "acceptedCriteria": 0,
     "note": "No criteria are accepted until testing"
@@ -65,6 +65,16 @@
       "name": "abdm",
       "state": "NOT_STARTED",
       "releaseBlocker": false
+    },
+    {
+      "name": "payment-gateway",
+      "state": "SANDBOX_ONLY",
+      "releaseBlocker": true
+    },
+    {
+      "name": "video",
+      "state": "EXTERNAL_LINK_ONLY",
+      "releaseBlocker": false
     }
   ],
   "requiredCredentials": [
@@ -84,5 +94,5 @@
     "commercial": "NOT_STARTED"
   },
   "lastCodeCommit": "6b01cf8",
-  "updatedAt": "2026-12-24T19:45:00+05:30"
+  "updatedAt": "2026-12-24T20:00:00+05:30"
 }

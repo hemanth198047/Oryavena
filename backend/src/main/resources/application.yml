@@ -21,3 +21,7 @@ oryavena:
   storage-dir: ${ORYAVENA_STORAGE_DIR:./var/documents}
   bootstrap-admin-email: ${ORYAVENA_BOOTSTRAP_ADMIN_EMAIL:}
   bootstrap-admin-password: ${ORYAVENA_BOOTSTRAP_ADMIN_PASSWORD:}
+  message-sender: ${ORYAVENA_MESSAGE_SENDER:none}     # "log" for local development only
+  payment-provider: ${ORYAVENA_PAYMENT_PROVIDER:none} # "sandbox" for local development only
+  payment-webhook-secret: ${ORYAVENA_PAYMENT_WEBHOOK_SECRET:}
+  refund-cutoff-hours: ${ORYAVENA_REFUND_CUTOFF_HOURS:2} # patient cancellations later than this are not marked for refund

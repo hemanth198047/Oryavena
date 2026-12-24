@@ -19,6 +19,9 @@ java -jar backend/target/oryavena-api-0.1.0-SNAPSHOT.jar
 
 On Windows, set the same variables in PowerShell before starting the jar.
 
+For local payments and messages set `ORYAVENA_PAYMENT_PROVIDER=sandbox`, a random `ORYAVENA_PAYMENT_WEBHOOK_SECRET`
+and `ORYAVENA_MESSAGE_SENDER=log`.
+
 With `ORYAVENA_OTP_SENDER=log`, verification codes are printed in the API log (development only).
 The first platform administrator is created from the two `ORYAVENA_BOOTSTRAP_ADMIN_*` variables.
 Turn on two-step sign-in for that account before using platform administration.
