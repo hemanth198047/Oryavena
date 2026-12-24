@@ -4,6 +4,9 @@ import { PersonPicker, PersonProvider, usePerson } from './person'
 import Auth from './pages/Auth'
 import Appointments from './pages/Appointments'
 import Card from './pages/Card'
+import Consultations from './pages/Consultations'
+import Verify from './pages/Verify'
+import Visits from './pages/Visits'
 import Notifications from './pages/Notifications'
 import Worklist from './pages/Worklist'
 import Documents from './pages/Documents'
@@ -29,6 +32,7 @@ function PatientArea() {
       <Routes key={person.id}>
         <Route path="/" element={<Home />} />
         <Route path="/appointments" element={<Appointments />} />
+        <Route path="/visits" element={<Visits />} />
         <Route path="/records" element={<Records />} />
         <Route path="/documents" element={<Documents />} />
         <Route path="/timeline" element={<Timeline />} />
@@ -43,8 +47,8 @@ function PatientArea() {
 export default function App() {
   const { me, ready, signOut } = useAuth()
   const links: [string, string][] = me
-    ? [['/', 'Home'], ['/appointments', 'Appointments'], ['/notifications', 'Notifications'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
-      ['/find', 'Find care'], ['/practice', 'My practice'], ['/desk', 'Clinic desk'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
+    ? [['/', 'Home'], ['/appointments', 'Appointments'], ['/visits', 'Visits'], ['/notifications', 'Notifications'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
+      ['/find', 'Find care'], ['/practice', 'My practice'], ['/desk', 'Clinic desk'], ['/consultations', 'Consultations'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
       ...(me.platformAdmin ? [['/platform', 'Platform'] as [string, string]] : [])]
     : [['/find', 'Find care'], ['/', 'Sign in']]
   return (
@@ -62,6 +66,7 @@ export default function App() {
         <Routes>
           <Route path="/emergency" element={<Emergency />} />
           <Route path="/card" element={<Card />} />
+          <Route path="/verify" element={<Verify />} />
           <Route path="/find" element={<FindCare />} />
           <Route path="/doctors/:id" element={<Doctor />} />
           <Route path="/facilities/:id" element={<Facility />} />
@@ -71,6 +76,7 @@ export default function App() {
                 <Route path="/organizations" element={<Organizations />} />
                 <Route path="/practice" element={<Practice />} />
                 <Route path="/desk" element={<Worklist />} />
+                <Route path="/consultations" element={<Consultations />} />
                 <Route path="/notifications" element={<Notifications />} />
                 <Route path="/history" element={<History />} />
                 <Route path="/settings" element={<Security />} />

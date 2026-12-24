@@ -3,10 +3,10 @@ import { BackHandler, ScrollView, View } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { api, logout, refresh, signedOut } from './src/api'
-import { Appointments, Emergency, Find, Home, SignIn } from './src/screens'
+import { Appointments, Emergency, Find, Home, SignIn, Visits } from './src/screens'
 import { Body, Button, Problem, Row } from './src/ui'
 
-type Tab = 'home' | 'appointments' | 'find' | 'emergency'
+type Tab = 'home' | 'appointments' | 'records' | 'find' | 'emergency'
 
 export default function App() {
   const [state, setState] = useState<'loading' | 'out' | 'in'>('loading')
@@ -56,6 +56,8 @@ export default function App() {
                   {tab === 'home' && <Home key={person.id} person={person} />}
                   {tab === 'appointments' && (may('APPOINTMENTS') ? <Appointments key={person.id} person={person} />
                     : <Body>Appointments are not shared with you.</Body>)}
+                  {tab === 'records' && (may('HEALTH') ? <Visits key={person.id} person={person} />
+                    : <Body>Records are not shared with you.</Body>)}
                   {tab === 'find' && (may('APPOINTMENTS') && person.canWrite
                     ? <Find key={person.id} person={person} onBooked={() => setTab('appointments')} />
                     : <Body>You cannot book for this person.</Body>)}
@@ -63,7 +65,7 @@ export default function App() {
                 </>}
         </ScrollView>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 8 }}>
-          {([['home', 'Home'], ['appointments', 'Visits'], ['find', 'Find']] as [Tab, string][]).map(([t, label]) =>
+          {([['home', 'Home'], ['appointments', 'Visits'], ['records', 'Records'], ['find', 'Find']] as [Tab, string][]).map(([t, label]) =>
             <Button key={t} quiet={tab !== t} title={label} onPress={() => setTab(t)} />)}
           <Button danger title="Emergency" onPress={() => setTab('emergency')} />
         </View>

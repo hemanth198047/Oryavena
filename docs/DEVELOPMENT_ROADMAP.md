@@ -9,8 +9,8 @@ Numbers below are batches, ordered to follow the phases in the source guides.
 | 2 | Patient and family | Coded |
 | 3 | Specialties, providers, verification, facilities, location search | Coded |
 | 4 | Schedules, appointments, queue, verified-appointment reviews; mobile (Expo) app shell with sign-in and patient record | Coded |
-| 5 | Encounters, prescriptions, referrals, follow-ups, clinical consent | Next |
-| 6 | Online and home consultation, notifications, payments, waiting lists | Pending |
+| 5 | Encounters, prescriptions, referrals, follow-ups, clinical consent | Coded |
+| 6 | Online and home consultation, notifications, payments, waiting lists | Next |
 | 7 | Pharmacy marketplace, stock and dispensing | Pending |
 | 8 | Diagnostics, specimens, reports, critical alerts | Pending |
 | 9 | Hospital OPD, admissions, beds, discharge | Pending |

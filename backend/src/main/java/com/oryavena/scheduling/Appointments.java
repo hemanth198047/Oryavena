@@ -60,7 +60,8 @@ public class Appointments {
     public boolean cancel(UUID appointmentId, UUID actor, String by, String reason) {
         int n = db.sql("""
                         update appointment set status = 'CANCELLED', cancelled_by = ?, cancel_reason = ?
-                        where id = ? and status in ('BOOKED','CHECKED_IN')""")
+                        where id = ? and status in ('BOOKED','CHECKED_IN')
+                          and not exists (select 1 from encounter e where e.appointment_id = appointment.id)""")
                 .params(by, reason, appointmentId).update();
         if (n == 0) {
             return false;
@@ -68,6 +69,12 @@ public class Appointments {
         event(appointmentId, actor, "CANCELLED");
         if (by.equals("PROVIDER")) {
             tellPatient(appointmentId, "Cancelled by the provider. Please book another time");
+        } else {
+            db.sql("""
+                            select p.user_id, a.starts_at from appointment a join practitioner p on p.id = a.practitioner_id
+                            where a.id = ?""").param(appointmentId)
+                    .query((rs, i) -> Map.entry(rs.getObject(1, UUID.class), WHEN.format(rs.getTimestamp(2).toInstant().atZone(Slots.ZONE))))
+                    .list().forEach(e -> notifications.send(e.getKey(), "A patient cancelled: " + e.getValue(), "/desk"));
         }
         offerSlot(appointmentId);
         return true;

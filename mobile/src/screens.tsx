@@ -174,3 +174,29 @@ function Times({ person, place, onBooked }: { person: Row; place: Row; onBooked:
     </Card>
   )
 }
+
+export function Visits({ person }: { person: Row }) {
+  const list = useLoad<Row[]>(`/patients/${person.id}/visits`)
+  return (
+    <>
+      <Title>Records and prescriptions</Title>
+      <Loading {...list} />
+      {list.data?.length === 0 && <Body muted>No signed visit records yet.</Body>}
+      {list.data?.map(v => (
+        <Card key={v.id}>
+          <Body>{v.doctor} · {when(v.visitAt)}</Body>
+          {!!v.assessment && <Body>Assessment: {v.assessment}</Body>}
+          {!!v.advice && <Body>Advice: {v.advice}</Body>}
+          {!!v.followUpOn && <Body>Follow up by {v.followUpOn}</Body>}
+          {v.prescriptions.map((p: Row) => (
+            <View key={p.id} style={{ gap: 4 }}>
+              <Body>{p.status === 'ISSUED' ? 'Prescription' : 'CANCELLED prescription, do not use'}</Body>
+              {p.items.map((i: Row, n: number) => <Body key={n} muted>{i.medicine} {i.strength}: {i.dose}, {i.frequency}, {i.duration}. {i.instructions}</Body>)}
+              {p.status === 'ISSUED' && <Body muted>Code: {p.code}</Body>}
+            </View>))}
+          {v.referrals.map((r: Row) => <Body key={r.id}>Referral: {r.doctor ?? r.specialty} ({r.urgency.toLowerCase()}). {r.reason}</Body>)}
+        </Card>))}
+      <Button quiet title="Refresh" onPress={list.reload} />
+    </>
+  )
+}

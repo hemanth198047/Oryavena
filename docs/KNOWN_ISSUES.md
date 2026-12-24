@@ -24,11 +24,19 @@ Discovery (Batch 3):
 
 Appointments (Batch 4):
 - In-person visits only, paid at the clinic. Online and home visits and payments come in Batch 6.
-- Notifications are in-app only: no SMS, email or push, and no reminders. The clinic is not notified when a patient cancels.
-- Times are India time only. Appointments do not yet appear in the care timeline.
+- Notifications are in-app only: no SMS, email or push, and no reminders. 
+- Times are India time only.
 - A waiting-list alert does not hold the slot.
 - A doctor cannot book a follow-up on a patient's behalf, and walk-ins are not linked to a patient record.
 - Front-desk staff see patient names in the queue without two-step sign-in being required.
+
+Clinical records (Batch 5):
+- Not clinically or legally reviewed. Which professions may legally prescribe is assumed from the registered system and must be verified.
+- The allergy warning is a name match only: no drug database, brand-to-ingredient mapping, interaction or dose check.
+- Prescriptions carry a check code, not a legally valid digital signature. No dispensing state yet (Batch 7). Drug schedule rules are not enforced.
+- Sharing covers health entries and signed visit records, not documents, and is per doctor, not per clinic.
+- A doctor keeps access to visit notes they wrote. Walk-ins without an account cannot have notes.
+- No clinical templates or diagnosis coding. Printing uses the browser's print of the page.
 
 Mobile app:
 - Type-checked and bundled for Android only; never run on a device or emulator, and no store build.

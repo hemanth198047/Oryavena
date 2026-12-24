@@ -50,3 +50,5 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; vertical-align: top; padding: .4rem .6rem; border-top: 1px solid var(--line); }
 summary { cursor: pointer; font-weight: 600; min-height: 44px; }
 .row.wrap { flex-wrap: wrap; justify-content: flex-start; }
+textarea { font: inherit; padding: .5rem; border: 1px solid var(--line); border-radius: .5rem; width: 100%; box-sizing: border-box; }
+@media print { header.top, button, .row.wrap, nav { display: none !important; } }

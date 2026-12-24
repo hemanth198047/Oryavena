@@ -1,6 +1,6 @@
 # Project status (24 December 2026)
 
-Batches 1 to 4 are coded. Next: Batch 5 (see `DEVELOPMENT_ROADMAP.md`).
+Batches 1 to 5 are coded. Next: Batch 6 (see `DEVELOPMENT_ROADMAP.md`).
 
 **Verification so far:** backend and web compile; the mobile app type-checks and bundles for Android but has not run on a device or emulator; the API was started against a local PostgreSQL and the main allow and deny flows walked through by script; web pages opened once in a headless browser. This is a startup check, **not testing**. No test suite exists.
 
@@ -15,3 +15,6 @@ Specialty guide in plain language · professional profile · credential upload �
 
 ## Batch 4 (17)
 Weekly bookable hours · doctor leave that cancels and notifies only on request · open-time calculation · booking with database-enforced no double booking and safe retry · rescheduling · cancellation by patient or clinic · check-in and queue tokens · clinic desk with walk-ins · consultation start, complete and no-show · running-late notices · waiting list alerts · in-app notifications · appointment access for caregivers · verified-visit reviews · review moderation and dispute · automatic cancellation when a provider is suspended or leaves · first mobile app (sign-in, records summary, search, booking, offline emergency screen)
+
+## Batch 5 (17)
+Record-sharing requests and grants with expiry · revocation · doctor view of the shared record · consultation notes with version history · vitals · signing and reasoned amendments · sensitive visits · prescriptions that cannot be edited · allergy name warning · prescription cancellation · public prescription check · referrals · follow-up reminders on the dashboard · patient visit records with printing · copy medicines to current list · visits and prescriptions on the timeline and mobile · clinic told when a patient cancels

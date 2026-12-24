@@ -4,8 +4,8 @@
   "name": "Oryavena",
   "approvedPhase": "All batches authorised; testing after coding is complete",
   "status": "IN_DEVELOPMENT",
-  "currentBatch": 4,
-  "nextAction": "Batch 5: encounters, prescriptions, referrals, follow-ups, clinical consent",
+  "currentBatch": 5,
+  "nextAction": "Batch 6: online and home consultation, notifications, payments, waiting lists",
   "modules": {
     "implemented": [
       "identity",
@@ -18,10 +18,10 @@
       "directory",
       "web",
       "scheduling",
-      "notifications"
+      "notifications",
+      "clinical"
     ],
     "pending": [
-      "clinical",
       "consultation",
       "payments",
       "pharmacy",
@@ -37,7 +37,7 @@
     ]
   },
   "progress": {
-    "batchesCoded": 4,
+    "batchesCoded": 5,
     "batchesPlanned": 18,
     "acceptedCriteria": 0,
     "note": "No criteria are accepted until testing"
@@ -84,5 +84,5 @@
     "commercial": "NOT_STARTED"
   },
   "lastCodeCommit": "d8d249e",
-  "updatedAt": "2026-12-24T19:25:00+05:30"
+  "updatedAt": "2026-12-24T19:45:00+05:30"
 }

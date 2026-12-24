@@ -25,10 +25,11 @@ public class SummaryController {
     List<Map<String, Object>> timeline(@PathVariable UUID patientId) {
         var health = allowed(patientId, Scope.HEALTH);
         var docs = allowed(patientId, Scope.DOCUMENTS);
-        if (health == null && docs == null) {
+        var visits = allowed(patientId, Scope.APPOINTMENTS);
+        if (health == null && docs == null && visits == null) {
             access.read(patientId, Scope.HEALTH); // records the denial and refuses
         }
-        boolean confidential = (health != null ? health : docs).seesConfidential();
+        boolean confidential = (health != null ? health : docs != null ? docs : visits).seesConfidential();
         return db.sql("""
                         select * from (
                           select e.id, e.type kind, v.title, coalesce(v.event_date, v.created_at::date) "date", v.status, v.source
@@ -37,9 +38,23 @@ public class SummaryController {
                           union all
                           select id, 'DOCUMENT', title, coalesce(document_date, created_at::date), category, 'UPLOADED'
                           from document where :docs and patient_id = :p and removed_at is null and (:conf or not confidential)
+                          union all
+                          select a.id, 'APPOINTMENT', 'Appointment with ' || p.display_name,
+                                 (a.starts_at at time zone 'Asia/Kolkata')::date, a.status, 'BOOKING'
+                          from appointment a join practitioner p on p.id = a.practitioner_id where :appts and a.patient_id = :p
+                          union all
+                          select e.id, 'VISIT_RECORD', 'Visit record from ' || p.display_name,
+                                 (a.starts_at at time zone 'Asia/Kolkata')::date, 'SIGNED', 'CLINICIAN'
+                          from encounter e join practitioner p on p.id = e.practitioner_id join appointment a on a.id = e.appointment_id
+                          where :health and e.patient_id = :p and e.signed_version is not null and (:conf or not e.confidential)
+                          union all
+                          select r.id, 'PRESCRIPTION', 'Prescription from ' || p.display_name,
+                                 (r.issued_at at time zone 'Asia/Kolkata')::date, r.status, 'CLINICIAN'
+                          from prescription r join practitioner p on p.id = r.practitioner_id join encounter e on e.id = r.encounter_id
+                          where :health and r.patient_id = :p and (:conf or not e.confidential)
                         ) t order by "date" desc limit 200""")
                 .param("health", health != null).param("docs", docs != null).param("p", patientId)
-                .param("conf", confidential).query().listOfRows();
+                .param("conf", confidential).param("appts", visits != null).query().listOfRows();
     }
 
     /** Only states what is recorded; a missing record is never read as a clinical fact. */
@@ -66,6 +81,15 @@ public class SummaryController {
                             where e.patient_id = ? and (? or not e.confidential) and v.status = 'ACTIVE'
                               and e.type in ('ALLERGY','CONDITION','MEDICATION') order by e.type, v.title""")
                     .params(patientId, health.seesConfidential()).query().listOfRows());
+            db.sql("""
+                            select p.display_name || ' advised a follow-up by ' || to_char(v.follow_up_on, 'DD Mon YYYY') || '.'
+                            from encounter e join encounter_version v on v.encounter_id = e.id and v.version = e.signed_version
+                            join practitioner p on p.id = e.practitioner_id join appointment a on a.id = e.appointment_id
+                            where e.patient_id = ? and (? or not e.confidential) and v.follow_up_on >= current_date - 30
+                              and not exists (select 1 from appointment n where n.patient_id = e.patient_id
+                                  and n.practitioner_id = e.practitioner_id and n.starts_at > a.starts_at and n.status <> 'CANCELLED')
+                            order by v.follow_up_on limit 5""")
+                    .params(patientId, health.seesConfidential()).query(String.class).list().forEach(nextActions::add);
         }
         if (emergency != null && db.sql("select count(*) from emergency_contact where patient_id = ?")
                 .param(patientId).query(Integer.class).single() == 0) {
