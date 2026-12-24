@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { directions, emergencyNote, labels, languageNames, rupees } from '../directory'
+import Booking, { Reviews } from './Booking'
 import { Action, day, Field, Form, pretty, Problem, Row, useLoad } from '../ui'
 
 function SaveAndReport({ kind, id }: { kind: 'PRACTITIONER' | 'FACILITY'; id: string }) {
@@ -42,8 +43,9 @@ export function Doctor() {
           <div className="muted">{rupees(l.feeMinor)} · {labels(l.modes)}</div>
           <a href={`tel:${l.phone}`}>Call {l.phone}</a> · <a href={directions(l)} target="_blank" rel="noreferrer">Directions</a>
         </li>)}</ul>
-        <p className="muted">Online booking is not available yet. Call the clinic.</p>
       </div>
+      <Booking doctorId={id} />
+      <Reviews doctorId={id} />
       <SaveAndReport kind="PRACTITIONER" id={id} />
     </>
   )

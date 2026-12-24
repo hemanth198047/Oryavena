@@ -1,3 +1,4 @@
+import ReviewModeration from './ReviewModeration'
 import { useState } from 'react'
 import { api } from '../api'
 import { useAuth } from '../auth'
@@ -32,6 +33,7 @@ export default function Platform() {
         }}</List>
       </div>
       <Verification />
+      <ReviewModeration />
       <div className="card">
         <h2>Users</h2>
         <Form submit="Search" onSubmit={async v => setQ(v.q)}><Field label="Name, email or mobile" name="q" /></Form>

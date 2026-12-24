@@ -14,6 +14,7 @@ docker compose up -d db         # or use your own PostgreSQL
 set -a; . ./.env; set +a
 java -jar backend/target/oryavena-api-0.1.0-SNAPSHOT.jar
 (cd web && npm install && npm run dev)   # http://localhost:5173
+(cd mobile && npm install && npm start)  # optional; copy mobile/.env.example to mobile/.env first
 ```
 
 On Windows, set the same variables in PowerShell before starting the jar.

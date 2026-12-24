@@ -3,6 +3,7 @@ package com.oryavena.platform;
 import com.oryavena.audit.AuditService;
 import com.oryavena.common.ApiException;
 import com.oryavena.identity.SessionService;
+import com.oryavena.scheduling.Appointments;
 import com.oryavena.security.CurrentUser;
 import com.oryavena.tenancy.AccessPolicy;
 import jakarta.validation.Valid;
@@ -35,7 +36,11 @@ public class PlatformController {
     private final AuditService audit;
     private final SessionService sessions;
 
-    public PlatformController(JdbcClient db, AccessPolicy access, AuditService audit, SessionService sessions) {
+    private final Appointments appointments;
+
+    public PlatformController(JdbcClient db, AccessPolicy access, AuditService audit, SessionService sessions,
+                              Appointments appointments) {
+        this.appointments = appointments;
         this.db = db;
         this.access = access;
         this.audit = audit;
@@ -59,6 +64,9 @@ public class PlatformController {
                 .params(body.status(), body.reason(), id).update();
         if (n == 0) {
             throw ApiException.notFound("Open organization");
+        }
+        if (!body.status().equals("ACTIVE")) {
+            appointments.cancelUpcoming("f.org_id = ?", id, me, "The facility is unavailable");
         }
         audit.success(me, "ORGANIZATION_" + body.status(), "ORGANIZATION", id, null, id);
     }
@@ -87,6 +95,8 @@ public class PlatformController {
         }
         if (body.status().equals("SUSPENDED")) {
             sessions.revokeAll(id, null, "SUSPENDED");
+            appointments.cancelUpcoming("a.practitioner_id in (select id from practitioner where user_id = ?)", id,
+                    me.userId(), "The provider is unavailable");
         }
         audit.success(me.userId(), "USER_" + body.status(), "USER", id, id, null);
     }

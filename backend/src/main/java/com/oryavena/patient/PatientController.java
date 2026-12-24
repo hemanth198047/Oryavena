@@ -47,10 +47,10 @@ public class PatientController {
                         on conflict (owner_user_id) do nothing""")
                 .params(UUID.randomUUID(), me).update();
         return db.sql("""
-                        select p.id, p.full_name "fullName", 'SELF' relation, 'PROFILE,HEALTH,DOCUMENTS,INSURANCE,EMERGENCY' scopes, true "canWrite"
+                        select p.id, p.full_name "fullName", 'SELF' relation, 'PROFILE,HEALTH,DOCUMENTS,INSURANCE,EMERGENCY,APPOINTMENTS' scopes, true "canWrite"
                         from patient p where p.owner_user_id = :me
                         union all
-                        select p.id, p.full_name, 'GUARDIAN', 'PROFILE,HEALTH,DOCUMENTS,INSURANCE,EMERGENCY', true
+                        select p.id, p.full_name, 'GUARDIAN', 'PROFILE,HEALTH,DOCUMENTS,INSURANCE,EMERGENCY,APPOINTMENTS', true
                         from patient p join patient_guardian g on g.patient_id = p.id
                         where g.user_id = :me and g.ended_at is null and %1$s
                         union all

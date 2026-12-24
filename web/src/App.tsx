@@ -2,7 +2,10 @@ import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
 import { PersonPicker, PersonProvider, usePerson } from './person'
 import Auth from './pages/Auth'
+import Appointments from './pages/Appointments'
 import Card from './pages/Card'
+import Notifications from './pages/Notifications'
+import Worklist from './pages/Worklist'
 import Documents from './pages/Documents'
 import Family from './pages/Family'
 import Home from './pages/Home'
@@ -25,6 +28,7 @@ function PatientArea() {
       <PersonPicker />
       <Routes key={person.id}>
         <Route path="/" element={<Home />} />
+        <Route path="/appointments" element={<Appointments />} />
         <Route path="/records" element={<Records />} />
         <Route path="/documents" element={<Documents />} />
         <Route path="/timeline" element={<Timeline />} />
@@ -39,8 +43,8 @@ function PatientArea() {
 export default function App() {
   const { me, ready, signOut } = useAuth()
   const links: [string, string][] = me
-    ? [['/', 'Home'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
-      ['/find', 'Find care'], ['/practice', 'My practice'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
+    ? [['/', 'Home'], ['/appointments', 'Appointments'], ['/notifications', 'Notifications'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
+      ['/find', 'Find care'], ['/practice', 'My practice'], ['/desk', 'Clinic desk'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
       ...(me.platformAdmin ? [['/platform', 'Platform'] as [string, string]] : [])]
     : [['/find', 'Find care'], ['/', 'Sign in']]
   return (
@@ -66,6 +70,8 @@ export default function App() {
               : <>
                 <Route path="/organizations" element={<Organizations />} />
                 <Route path="/practice" element={<Practice />} />
+                <Route path="/desk" element={<Worklist />} />
+                <Route path="/notifications" element={<Notifications />} />
                 <Route path="/history" element={<History />} />
                 <Route path="/settings" element={<Security />} />
                 <Route path="/platform" element={<Platform />} />

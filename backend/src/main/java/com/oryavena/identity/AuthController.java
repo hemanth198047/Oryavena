@@ -91,6 +91,35 @@ public class AuthController {
     @PostMapping("/login")
     Map<String, String> login(@Valid @RequestBody Login body, @RequestHeader(value = "User-Agent", required = false) String ua,
                               HttpServletResponse res) {
+        return respond(authenticate(body, ua), res);
+    }
+
+    /** Native apps keep the refresh token in the device's secure storage instead of a cookie. */
+    @PostMapping("/mobile/login")
+    SessionService.Tokens mobileLogin(@Valid @RequestBody Login body,
+                                      @RequestHeader(value = "User-Agent", required = false) String ua) {
+        return authenticate(body, ua);
+    }
+
+    record RefreshToken(@NotBlank String refreshToken) {
+    }
+
+    @PostMapping("/mobile/refresh")
+    SessionService.Tokens mobileRefresh(@Valid @RequestBody RefreshToken body) {
+        return sessions.refresh(body.refreshToken());
+    }
+
+    @PostMapping("/mobile/logout")
+    void mobileLogout(@Valid @RequestBody RefreshToken body) {
+        revokeByToken(body.refreshToken());
+    }
+
+    private void revokeByToken(String token) {
+        db.sql("update user_session set revoked_at = now(), revoke_reason = 'LOGOUT' where refresh_hash = ? and revoked_at is null")
+                .param(Crypto.sha256(token.substring(token.indexOf('.') + 1))).update();
+    }
+
+    private SessionService.Tokens authenticate(Login body, String ua) {
         String contact = Contacts.normalize(body.contact());
         var account = db.sql("""
                         select id, password_hash, mfa_enabled, mfa_secret, coalesce(locked_until > now(), false)
@@ -122,7 +151,7 @@ public class AuthController {
         db.sql("update app_user set failed_attempts = 0, locked_until = null where id = ?").param(account.id()).update();
         var tokens = sessions.start(account.id(), ua, account.mfaEnabled());
         audit.success(account.id(), "SIGNED_IN", "USER", account.id(), account.id(), null);
-        return respond(tokens, res);
+        return tokens;
     }
 
     @PostMapping("/refresh")
@@ -135,8 +164,7 @@ public class AuthController {
     void logout(@CookieValue(value = COOKIE, required = false) String cookie,
                 @RequestHeader("X-Requested-With") String requestedWith, HttpServletResponse res) {
         if (cookie != null) {
-            db.sql("update user_session set revoked_at = now(), revoke_reason = 'LOGOUT' where refresh_hash = ? and revoked_at is null")
-                    .param(Crypto.sha256(cookie.substring(cookie.indexOf('.') + 1))).update();
+            revokeByToken(cookie);
         }
         res.addHeader(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO));
     }

@@ -3,6 +3,7 @@ package com.oryavena.directory;
 import com.oryavena.audit.AuditService;
 import com.oryavena.common.ApiException;
 import com.oryavena.common.DocumentStorage;
+import com.oryavena.scheduling.Appointments;
 import com.oryavena.tenancy.AccessPolicy;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -30,7 +31,11 @@ public class VerificationController {
     private final AuditService audit;
     private final DocumentStorage storage;
 
-    public VerificationController(JdbcClient db, AccessPolicy access, AuditService audit, DocumentStorage storage) {
+    private final Appointments appointments;
+
+    public VerificationController(JdbcClient db, AccessPolicy access, AuditService audit, DocumentStorage storage,
+                                  Appointments appointments) {
+        this.appointments = appointments;
         this.db = db;
         this.access = access;
         this.audit = audit;
@@ -93,6 +98,9 @@ public class VerificationController {
                 .param("until", d.validUntil() == null ? null : d.validUntil().toString())
                 .param("id", id).param("me", me).update();
         record("PRACTITIONER", id, d, me, n);
+        if (d.decision().equals("SUSPENDED")) {
+            appointments.cancelUpcoming("a.practitioner_id = ?", id, me, "The provider is unavailable");
+        }
     }
 
     @GetMapping("/facilities")
@@ -115,6 +123,9 @@ public class VerificationController {
                         where id = :id and (status = 'SUBMITTED' or (:status in ('SUSPENDED','VERIFIED') and status in ('VERIFIED','SUSPENDED')))""")
                 .param("status", d.decision()).param("reason", d.reason()).param("id", id).update();
         record("FACILITY", id, d, me, n);
+        if (d.decision().equals("SUSPENDED")) {
+            appointments.cancelUpcoming("a.facility_id = ?", id, me, "The facility is unavailable");
+        }
     }
 
     @GetMapping("/listing-reports")

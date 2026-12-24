@@ -8,8 +8,8 @@ Numbers below are batches, ordered to follow the phases in the source guides.
 | 1 | Identity and platform foundation | Coded |
 | 2 | Patient and family | Coded |
 | 3 | Specialties, providers, verification, facilities, location search | Coded |
-| 4 | Schedules, appointments, queue, verified-appointment reviews; mobile (Expo) app shell with sign-in and patient record | Next |
-| 5 | Encounters, prescriptions, referrals, follow-ups, clinical consent | Pending |
+| 4 | Schedules, appointments, queue, verified-appointment reviews; mobile (Expo) app shell with sign-in and patient record | Coded |
+| 5 | Encounters, prescriptions, referrals, follow-ups, clinical consent | Next |
 | 6 | Online and home consultation, notifications, payments, waiting lists | Pending |
 | 7 | Pharmacy marketplace, stock and dispensing | Pending |
 | 8 | Diagnostics, specimens, reports, critical alerts | Pending |

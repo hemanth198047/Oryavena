@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { has, usePerson } from '../person'
-import { Problem, pretty, Row, useLoad } from '../ui'
+import { Problem, pretty, Row, useLoad, when } from '../ui'
 
 export default function Home() {
   const { person } = usePerson()
@@ -10,6 +10,10 @@ export default function Home() {
       <h1>{person.relation === 'SELF' ? `Hello, ${person.fullName}` : person.fullName}</h1>
       <Problem error={error} />
       {data?.nextActions.length > 0 && <div className="card"><h2>Next actions</h2><ul>{data!.nextActions.map((a: string) => <li key={a}>{a}</li>)}</ul></div>}
+      {data?.upcoming?.length > 0 && <div className="card"><h2>Upcoming appointments</h2>
+        <ul>{data!.upcoming.map((a: Row) => <li key={a.id}>{when(a.startsAt)} · {a.doctor}, {a.facility}</li>)}</ul>
+        <Link to="/appointments">Manage appointments</Link>
+      </div>}
       {data?.active && <div className="grid">
         {(['ALLERGY', 'MEDICATION', 'CONDITION'] as const).map(type => {
           const rows = data.active.filter((e: Row) => e.type === type)

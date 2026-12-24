@@ -25,7 +25,7 @@ public class PatientAccess {
     }
 
     /** True while a guardian still has authority over the patient aliased {@code p}. */
-    static final String MINOR = "p.date_of_birth > (now() at time zone 'Asia/Kolkata')::date - interval '18 years'";
+    public static final String MINOR = "p.date_of_birth > (now() at time zone 'Asia/Kolkata')::date - interval '18 years'";
 
     private final JdbcClient db;
     private final AuditService audit;

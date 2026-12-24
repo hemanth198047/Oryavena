@@ -3,6 +3,7 @@ package com.oryavena.directory;
 import com.oryavena.audit.AuditService;
 import com.oryavena.common.ApiException;
 import com.oryavena.common.DocumentStorage;
+import com.oryavena.scheduling.Appointments;
 import com.oryavena.security.Crypto;
 import com.oryavena.security.CurrentUser;
 import jakarta.validation.Valid;
@@ -35,7 +36,10 @@ public class PractitionerController {
     private final AuditService audit;
     private final DocumentStorage storage;
 
-    public PractitionerController(JdbcClient db, AuditService audit, DocumentStorage storage) {
+    private final Appointments appointments;
+
+    public PractitionerController(JdbcClient db, AuditService audit, DocumentStorage storage, Appointments appointments) {
+        this.appointments = appointments;
         this.db = db;
         this.audit = audit;
         this.storage = storage;
@@ -190,6 +194,7 @@ public class PractitionerController {
         if (db.sql("update affiliation set status = 'ENDED', decided_at = now() where id = ? and practitioner_id = ? and status in ('REQUESTED','ACTIVE')")
                 .params(id, myId()).update() == 1) {
             UUID me = CurrentUser.get().userId();
+            appointments.cancelUpcoming("af.id = ?", id, me, "The doctor no longer practises here");
             audit.success(me, "AFFILIATION_ENDED", "AFFILIATION", id, me, null);
         }
     }

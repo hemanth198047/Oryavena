@@ -76,6 +76,18 @@ export default function Practice() {
           {(p.status === 'DRAFT' || p.status === 'REJECTED') && <Action label="Submit for verification" run={async () => { await api('POST', '/practitioner/submit'); reload() }} />}
         </div>
         <Affiliations />
+        <div className="card">
+          <h2>Reviews of my visits</h2>
+          <List path="/practitioner/reviews" empty="No published reviews.">{(r, again) => <div>
+            {r.rating}/5 <span className="tag">{pretty(r.status)}</span><div>{r.comment}</div>
+            {r.status === 'PUBLISHED' && <Action label="Dispute" run={async () => {
+              const reason = window.prompt('Why should this be reviewed? (at least 10 characters, no patient details)')
+              if (!reason) return
+              await api('POST', `/practitioner/reviews/${r.id}/dispute`, { reason }); again()
+            }} />}
+          </div>}
+          </List>
+        </div>
       </>}
     </>
   )

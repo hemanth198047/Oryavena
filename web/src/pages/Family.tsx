@@ -3,7 +3,7 @@ import { api } from '../api'
 import { usePerson } from '../person'
 import { Action, Field, Form, List, pretty, Select, when } from '../ui'
 
-const SCOPES = [['PROFILE', 'Personal details'], ['HEALTH', 'Health record'], ['DOCUMENTS', 'Documents'], ['INSURANCE', 'Insurance'], ['EMERGENCY', 'Emergency contacts']]
+const SCOPES = [['PROFILE', 'Personal details'], ['HEALTH', 'Health record'], ['DOCUMENTS', 'Documents'], ['INSURANCE', 'Insurance'], ['EMERGENCY', 'Emergency contacts'], ['APPOINTMENTS', 'Appointments (view and book)']]
 
 export default function Family() {
   const { person, reloadPeople } = usePerson()

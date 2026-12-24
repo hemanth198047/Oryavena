@@ -3,6 +3,7 @@ package com.oryavena.directory;
 import com.oryavena.audit.AuditService;
 import com.oryavena.common.ApiException;
 import com.oryavena.identity.Contacts;
+import com.oryavena.scheduling.Appointments;
 import com.oryavena.security.CurrentUser;
 import com.oryavena.tenancy.AccessPolicy;
 import com.oryavena.tenancy.Permission;
@@ -37,7 +38,10 @@ public class FacilityController {
     private final AccessPolicy access;
     private final AuditService audit;
 
-    public FacilityController(JdbcClient db, AccessPolicy access, AuditService audit) {
+    private final Appointments appointments;
+
+    public FacilityController(JdbcClient db, AccessPolicy access, AuditService audit, Appointments appointments) {
+        this.appointments = appointments;
         this.db = db;
         this.access = access;
         this.audit = audit;
@@ -144,6 +148,9 @@ public class FacilityController {
                 .params(body.status(), id, orgId, from).update();
         if (n == 0) {
             throw ApiException.conflict("STALE", "This request has already been handled.", "Refresh the list.");
+        }
+        if (body.status().equals("ENDED")) {
+            appointments.cancelUpcoming("af.id = ?", id, CurrentUser.get().userId(), "The doctor no longer practises here");
         }
         audit.success(CurrentUser.get().userId(), "AFFILIATION_" + body.status(), "AFFILIATION", id, null, orgId);
     }

@@ -49,7 +49,8 @@ public class SummaryController {
         var health = allowed(patientId, Scope.HEALTH);
         var emergency = allowed(patientId, Scope.EMERGENCY);
         var insurance = allowed(patientId, Scope.INSURANCE);
-        if (profile == null && health == null && emergency == null && insurance == null) {
+        if (profile == null && health == null && emergency == null && insurance == null
+                && allowed(patientId, Scope.APPOINTMENTS) == null) {
             access.read(patientId, Scope.DOCUMENTS);
         }
         Map<String, Object> out = new LinkedHashMap<>();
@@ -75,6 +76,13 @@ public class SummaryController {
                           and valid_to between current_date and current_date + 30""")
                 .param(patientId).query(Integer.class).single() > 0) {
             nextActions.add("An insurance policy ends within 30 days.");
+        }
+        if (allowed(patientId, Scope.APPOINTMENTS) != null) {
+            out.put("upcoming", db.sql("""
+                            select a.id, p.display_name "doctor", f.name "facility", a.starts_at "startsAt", a.status
+                            from appointment a join practitioner p on p.id = a.practitioner_id join facility f on f.id = a.facility_id
+                            where a.patient_id = ? and a.status in ('BOOKED','CHECKED_IN','IN_CONSULTATION') and a.ends_at > now()
+                            order by a.starts_at limit 5""").param(patientId).query().listOfRows());
         }
         out.put("nextActions", nextActions);
         return out;
