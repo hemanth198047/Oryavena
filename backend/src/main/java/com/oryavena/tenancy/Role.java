@@ -1,0 +1,32 @@
+package com.oryavena.tenancy;
+
+import java.util.Set;
+
+import static com.oryavena.tenancy.Permission.*;
+
+/** Deny by default. Administrative roles grant no access to clinical records. */
+public enum Role {
+    ORG_ADMIN(Set.of(ORG_READ, ORG_MANAGE, BRANCH_MANAGE, MEMBER_READ, MEMBER_MANAGE, AUDIT_READ)),
+    BRANCH_ADMIN(Set.of(ORG_READ, MEMBER_READ, MEMBER_MANAGE)),
+    DOCTOR(Set.of(ORG_READ)),
+    NURSE(Set.of(ORG_READ)),
+    THERAPIST(Set.of(ORG_READ)),
+    RECEPTIONIST(Set.of(ORG_READ)),
+    PHARMACIST(Set.of(ORG_READ)),
+    LAB_TECHNICIAN(Set.of(ORG_READ)),
+    BILLING(Set.of(ORG_READ));
+
+    private final Set<Permission> permissions;
+
+    Role(Set<Permission> permissions) {
+        this.permissions = permissions;
+    }
+
+    public boolean has(Permission p) {
+        return permissions.contains(p);
+    }
+
+    public boolean administrative() {
+        return this == ORG_ADMIN || this == BRANCH_ADMIN;
+    }
+}

@@ -1,0 +1,23 @@
+spring:
+  application.name: oryavena-api
+  datasource:
+    url: ${ORYAVENA_DB_URL:jdbc:postgresql://localhost:5432/oryavena}
+    username: ${ORYAVENA_DB_USER:oryavena}
+    password: ${ORYAVENA_DB_PASSWORD}
+  servlet.multipart:
+    max-file-size: 10MB
+    max-request-size: 11MB
+server:
+  port: ${PORT:8080}
+  error.include-message: never
+management.endpoints.web.exposure.include: health
+oryavena:
+  jwt-secret: ${ORYAVENA_JWT_SECRET}      # base64, at least 32 bytes
+  data-key: ${ORYAVENA_DATA_KEY}          # base64, exactly 32 bytes
+  access-token-minutes: 10
+  refresh-token-days: 30
+  cookie-secure: ${ORYAVENA_COOKIE_SECURE:true}
+  otp-sender: ${ORYAVENA_OTP_SENDER:none} # "log" for local development only
+  storage-dir: ${ORYAVENA_STORAGE_DIR:./var/documents}
+  bootstrap-admin-email: ${ORYAVENA_BOOTSTRAP_ADMIN_EMAIL:}
+  bootstrap-admin-password: ${ORYAVENA_BOOTSTRAP_ADMIN_PASSWORD:}
