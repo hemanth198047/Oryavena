@@ -1,6 +1,6 @@
 # Project status (24 December 2026)
 
-Batches 1 to 9 are coded. Next: Batch 10 (see `DEVELOPMENT_ROADMAP.md`).
+Batches 1 to 10 are coded. Next: Batch 11 (see `DEVELOPMENT_ROADMAP.md`).
 
 **Verification so far:** backend and web compile; the mobile app type-checks and bundles for Android but has not run on a device or emulator; the API was started against a local PostgreSQL and the main allow and deny flows walked through by script; web pages opened once in a headless browser. This is a startup check, **not testing**. No test suite exists.
 
@@ -30,3 +30,6 @@ Laboratory and imaging test list with reference and critical ranges · public te
 
 ## Batch 9 (20)
 Departments · wards with type and daily charge · beds and bed states · bed board · registration by one-time patient code · hospital patient numbers · doctor's admission request · direct and emergency admission · cost estimate, accept and decline · bed hold that expires · admission with one person per bed · transfers with history · nurse assignment and assigned-patient view · discharge summary with versions and signing · medicine start, continue, change, stop · owner and date for awaited results · discharge checks (including against advice, transfer, death) · charges, deposits and itemised bill · patient view of stay, summary and bill · discharge on the timeline
+
+## Batch 10 (22)
+Inpatient chart with assigned access · observations · doctor-set limits and alerts · nursing, progress, diet and recovery notes · care tasks · nurse handover and receipt · urgent request to the doctor with reminder · inpatient medicine orders · record of doses given, held or refused · nursing shift rota · theatres · procedure booking without clashes · surgeon and anaesthetist assignment · consent record · pre-procedure checklist with emergency override · anaesthesia and surgical records · visitor and attendant passes · ward supplies · equipment service register · housekeeping and automatic bed-cleaning tasks · incident reporting · incident review

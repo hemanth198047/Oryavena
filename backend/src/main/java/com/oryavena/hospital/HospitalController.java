@@ -62,7 +62,7 @@ public class HospitalController {
         this.audit = audit;
     }
 
-    private UUID require(UUID facilityId, Permission permission) {
+    UUID require(UUID facilityId, Permission permission) {
         var f = db.sql("select org_id, branch_id from listed_facility where id = ? and type = 'HOSPITAL'")
                 .param(facilityId).query().listOfRows().stream().findFirst().orElseThrow(ApiException::forbidden);
         var grants = policy.require((UUID) f.get("org_id"), permission);
@@ -335,6 +335,10 @@ public class HospitalController {
         var summary = admissions.summary(id, false).filter(s -> (boolean) s.get("signed")).orElseThrow(() ->
                 ApiException.conflict("SUMMARY_NOT_SIGNED", "The attending doctor has not signed the discharge summary.",
                         "Ask the doctor to sign it."));
+        if (db.sql("select count(*) from procedure_case where admission_id = ? and status = 'IN_PROGRESS'").param(id)
+                .query(Integer.class).single() > 0) {
+            throw ApiException.conflict("IN_THEATRE", "A procedure is still recorded as in progress.", "The theatre team closes it first.");
+        }
         UUID patient = (UUID) a.get("patient_id");
         var bed = admissions.currentBed(id).map(b -> (UUID) b.get("bedId")).orElse(null);
         db.sql("update admission set status = 'DISCHARGED', discharged_at = now() where id = ?").param(id).update();
@@ -342,6 +346,9 @@ public class HospitalController {
         if (bed != null) {
             db.sql("update bed set state = 'CLEANING' where id = ?").param(bed).update();
         }
+        db.sql("update procedure_case set status = 'CANCELLED', status_reason = 'Patient discharged' where admission_id = ? and status = 'SCHEDULED'")
+                .param(id).update();
+        db.sql("update visitor_pass set revoked_at = now() where admission_id = ? and revoked_at is null").param(id).update();
         db.sql("delete from care_team where admission_id = ?").param(id).update();
         admissions.event(id, me, "DISCHARGED", (String) summary.get("outcome"));
         if (summary.get("outcome").equals("DIED")) {

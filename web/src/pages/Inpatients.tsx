@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../api'
 import { day, Field, Form, List, pretty, Row, Select, when } from '../ui'
 import { Summary } from './Stays'
+import Chart, { useChart } from './Chart'
 
 type Medicine = { action: string; medicine: string; directions: string; reason: string }
 
@@ -47,6 +48,8 @@ function Editor({ a, done }: { a: Row; done: () => void }) {
 }
 
 export default function Inpatients() {
+  const { chart, openChart, closeChart } = useChart()
+  if (chart) return <Chart id={chart} back={closeChart} />
   return (
     <>
       <h1>Your inpatients</h1>
@@ -55,6 +58,7 @@ export default function Inpatients() {
           <strong>{a.patient}</strong> <span className="tag">{pretty(a.status)}</span> {a.bed && <span className="tag">{a.bed.ward} {a.bed.label}</span>}
           <div className="muted">{a.facility} · {a.dateOfBirth && `born ${day(a.dateOfBirth)} · `}{a.admittedAt ? `admitted ${when(a.admittedAt)}` : pretty(a.priority)}</div>
           {a.reason && <div>{a.reason}</div>}
+          {a.status !== 'REQUESTED' && <button className="quiet" onClick={() => openChart(a.id)}>Open chart</button>}
           {a.summary && <details><summary>Summary ({a.summary.signed ? 'signed' : 'draft'})</summary><Summary s={a.summary} /></details>}
           {['ADMITTED', 'DISCHARGED'].includes(a.status) && <details><summary>{a.status === 'DISCHARGED' ? 'Correct the summary' : 'Write the discharge summary'}</summary>
             <Editor key={a.summary?.version ?? 0} a={a} done={reload} />

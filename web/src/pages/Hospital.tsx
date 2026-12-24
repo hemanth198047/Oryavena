@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { api } from '../api'
 import { rupees } from '../directory'
 import { Action, day, Field, Form, List, pretty, Problem, Row, Select, useLoad, when } from '../ui'
+import Chart, { useChart } from './Chart'
+import { Housekeeping, Incidents, Rota, Supplies, Theatre, Visitors } from './Operations'
 
 const CATEGORIES = ['GENERAL', 'SEMI_PRIVATE', 'PRIVATE', 'HDU', 'ICU']
 
@@ -151,6 +153,8 @@ function Setup({ base }: { base: string }) {
 }
 
 function MyPatients({ base }: { base: string }) {
+  const { chart, openChart, closeChart } = useChart()
+  if (chart) return <Chart id={chart} back={closeChart} />
   return (
     <div className="card">
       <h2>Patients assigned to you</h2>
@@ -159,6 +163,7 @@ function MyPatients({ base }: { base: string }) {
         <div className="muted">{p.dateOfBirth && `born ${day(p.dateOfBirth)} · `}{p.doctor}</div>
         {p.reason && <div>Admitted for: {p.reason}</div>}
         <div>Allergies recorded: {p.allergies.join(', ') || 'none recorded (ask)'}</div>
+        <button className="quiet" onClick={() => openChart(p.id)}>Open chart</button>
       </div>}
       </List>
     </div>
@@ -174,15 +179,26 @@ export default function Hospital() {
   const f = data.find(x => x.id === chosen) ?? data[0]
   if (!f) return <><h1>Hospital</h1><p className="muted">Nothing to manage. A verified hospital listing and a staff role in it are needed.</p></>
   const base = `/hospital/${f.id}`
-  const tabs = ['Admissions', ...(f.desk ? ['Bed board'] : []), ...(f.nurse ? ['My patients'] : []), ...(f.setup ? ['Setup'] : [])]
+  const tabs = [...(f.desk || f.billing ? ['Admissions'] : []), ...(f.nurse ? ['My patients'] : []),
+    ...(f.desk ? ['Bed board', 'Theatre', 'Shifts', 'Visitors', 'Supplies', 'Housekeeping'] : []), 'Incidents', ...(f.setup ? ['Setup'] : [])]
+  const view = tabs.includes(tab) ? tab : tabs[0]
   return (
     <>
       <h1>Hospital</h1>
       <Select label="Hospital" value={f.id} onChange={e => setChosen(e.target.value)} options={data.map(x => [x.id, `${x.name}, ${x.city}`] as [string, string])} />
-      <div className="row wrap">{tabs.map(t => <button key={t} className={tab === t ? '' : 'quiet'} onClick={() => setTab(t)}>{t}</button>)}</div>
-      {tab === 'Admissions' ? <AdmissionList key={f.id} base={base} can={f} />
-        : tab === 'Bed board' ? <Board key={f.id} base={base} />
-          : tab === 'My patients' ? <MyPatients key={f.id} base={base} /> : <Setup key={f.id} base={base} />}
+      <div className="row wrap">{tabs.map(t => <button key={t} className={view === t ? '' : 'quiet'} onClick={() => setTab(t)}>{t}</button>)}</div>
+      <div key={f.id + view}>
+        {view === 'Admissions' && <AdmissionList base={base} can={f} />}
+        {view === 'My patients' && <MyPatients base={base} />}
+        {view === 'Bed board' && <Board base={base} />}
+        {view === 'Theatre' && <Theatre base={base} setup={f.setup} />}
+        {view === 'Shifts' && <Rota base={base} setup={f.setup} />}
+        {view === 'Visitors' && <Visitors base={base} />}
+        {view === 'Supplies' && <Supplies base={base} setup={f.setup} />}
+        {view === 'Housekeeping' && <Housekeeping base={base} />}
+        {view === 'Incidents' && <Incidents base={base} review={f.setup} />}
+        {view === 'Setup' && <Setup base={base} />}
+      </div>
     </>
   )
 }

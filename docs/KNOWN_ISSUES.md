@@ -73,6 +73,16 @@ Hospital (Batch 9):
 - Awaited results listed to the attending doctor cover tests they asked for, unless the patient shares their record.
 - The discharge summary format and legal records (consent forms, death and medico-legal documents) have not been reviewed.
 
+Ward, theatre and operations (Batch 10). Needs review by nursing and clinical leads before any patient use:
+- The medicine record is not barcode verification. No dose, interaction or allergy check on inpatient orders; allergies are shown at the top of the chart.
+- Scheduled doses are listed for yesterday and today only. Older unrecorded doses disappear from the due list, and nobody is alerted to a missed dose.
+- Observations are flagged only against limits the doctor set. No early-warning score.
+- Urgent requests are in-app messages; the 15-minute reminder is a placeholder. Telephone and emergency-team procedures still apply.
+- The consent entry records that consent was taken. It is not a signed consent document.
+- Nurse access follows assignment to the patient, not the shift rota. Removing a nurse from a care team has no screen; assignments end at discharge.
+- No procurement or purchase orders, waste records, dietary kitchen orders, or discharge-time reconciliation of inpatient orders.
+- Visitor passes are a list; there is no printed pass or gate check.
+
 Mobile app:
 - Hospital stays are not in the mobile app yet.
 - Tests and reports are not in the mobile app yet.

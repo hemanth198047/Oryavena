@@ -4,8 +4,8 @@
   "name": "Oryavena",
   "approvedPhase": "All batches authorised; testing after coding is complete",
   "status": "IN_DEVELOPMENT",
-  "currentBatch": 9,
-  "nextAction": "Batch 10: nursing, operation theatre and hospital operations",
+  "currentBatch": 10,
+  "nextAction": "Batch 11: emergency and ambulance",
   "modules": {
     "implemented": [
       "identity",
@@ -37,7 +37,7 @@
     ]
   },
   "progress": {
-    "batchesCoded": 9,
+    "batchesCoded": 10,
     "batchesPlanned": 18,
     "acceptedCriteria": 0,
     "note": "No criteria are accepted until testing"
@@ -94,5 +94,5 @@
     "commercial": "NOT_STARTED"
   },
   "lastCodeCommit": "a96996a",
-  "updatedAt": "2026-12-24T20:35:00+05:30"
+  "updatedAt": "2026-12-24T20:45:00+05:30"
 }
