@@ -43,3 +43,5 @@ ul.list { list-style: none; margin: 0; padding: 0; } ul.list > li { padding: .7r
 .number { font-size: 2rem; font-weight: 800; color: var(--danger); text-decoration: none; }
 code { word-break: break-all; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+fieldset { border: 1px solid var(--line); border-radius: 8px; }
+label.card { max-width: 22rem; }

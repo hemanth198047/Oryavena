@@ -1,0 +1,82 @@
+package com.oryavena.patient;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+
+/** Dashboard and timeline. Each section appears only if the caller holds its scope. */
+@RestController
+@RequestMapping("/api/v1/patients/{patientId}")
+public class SummaryController {
+    private final JdbcClient db;
+    private final PatientAccess access;
+
+    public SummaryController(JdbcClient db, PatientAccess access) {
+        this.db = db;
+        this.access = access;
+    }
+
+    private PatientAccess.Access allowed(UUID patientId, Scope scope) {
+        return access.readIfAllowed(patientId, scope).orElse(null);
+    }
+
+    @GetMapping("/timeline")
+    List<Map<String, Object>> timeline(@PathVariable UUID patientId) {
+        var health = allowed(patientId, Scope.HEALTH);
+        var docs = allowed(patientId, Scope.DOCUMENTS);
+        if (health == null && docs == null) {
+            access.read(patientId, Scope.HEALTH); // records the denial and refuses
+        }
+        boolean confidential = (health != null ? health : docs).seesConfidential();
+        return db.sql("""
+                        select * from (
+                          select e.id, e.type kind, v.title, coalesce(v.event_date, v.created_at::date) "date", v.status, v.source
+                          from health_entry e join health_entry_version v on v.entry_id = e.id and v.version = e.current_version
+                          where :health and e.patient_id = :p and (:conf or not e.confidential) and v.status <> 'ENTERED_IN_ERROR'
+                          union all
+                          select id, 'DOCUMENT', title, coalesce(document_date, created_at::date), category, 'UPLOADED'
+                          from document where :docs and patient_id = :p and removed_at is null and (:conf or not confidential)
+                        ) t order by "date" desc limit 200""")
+                .param("health", health != null).param("docs", docs != null).param("p", patientId)
+                .param("conf", confidential).query().listOfRows();
+    }
+
+    /** Only states what is recorded; a missing record is never read as a clinical fact. */
+    @GetMapping("/dashboard")
+    Map<String, Object> dashboard(@PathVariable UUID patientId) {
+        var profile = allowed(patientId, Scope.PROFILE);
+        var health = allowed(patientId, Scope.HEALTH);
+        var emergency = allowed(patientId, Scope.EMERGENCY);
+        var insurance = allowed(patientId, Scope.INSURANCE);
+        if (profile == null && health == null && emergency == null && insurance == null) {
+            access.read(patientId, Scope.DOCUMENTS);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        List<String> nextActions = new ArrayList<>();
+        if (profile != null && db.sql("select count(*) from patient where id = ? and (blood_group is null or date_of_birth is null)")
+                .param(patientId).query(Integer.class).single() > 0) {
+            nextActions.add("Complete date of birth and blood group, if known.");
+        }
+        if (health != null) {
+            out.put("active", db.sql("""
+                            select e.id, e.type, v.title, v.severity
+                            from health_entry e join health_entry_version v on v.entry_id = e.id and v.version = e.current_version
+                            where e.patient_id = ? and (? or not e.confidential) and v.status = 'ACTIVE'
+                              and e.type in ('ALLERGY','CONDITION','MEDICATION') order by e.type, v.title""")
+                    .params(patientId, health.seesConfidential()).query().listOfRows());
+        }
+        if (emergency != null && db.sql("select count(*) from emergency_contact where patient_id = ?")
+                .param(patientId).query(Integer.class).single() == 0) {
+            nextActions.add("Add an emergency contact.");
+        }
+        if (insurance != null && db.sql("""
+                        select count(*) from insurance_policy where patient_id = ? and removed_at is null
+                          and valid_to between current_date and current_date + 30""")
+                .param(patientId).query(Integer.class).single() > 0) {
+            nextActions.add("An insurance policy ends within 30 days.");
+        }
+        out.put("nextActions", nextActions);
+        return out;
+    }
+}
