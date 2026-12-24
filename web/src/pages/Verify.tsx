@@ -14,10 +14,10 @@ export default function Verify() {
         </Form>
       </div>
       {rx && <div className="card" role="status">
-        <h2>{rx.status === 'ISSUED' ? 'Issued through Oryavena' : `${pretty(rx.status)}: do not dispense`}</h2>
+        <h2>{rx.status !== 'ISSUED' ? `${pretty(rx.status)}: do not dispense` : rx.dispenseStatus === 'FULL' ? 'Already dispensed: do not dispense again' : rx.dispenseStatus === 'PARTIAL' ? 'Issued, partly dispensed' : 'Issued through Oryavena'}</h2>
         <p>{rx.doctor} · {rx.council} {rx.registrationNumber} · {day(rx.issuedAt)} · consultation: {pretty(rx.consultation)}</p>
         <Medicines items={rx.items} />
-        <p className="muted">This confirms what was issued. It does not show the patient's name or whether it has already been dispensed, and it is not a legally certified digital signature.</p>
+        <p className="muted">This confirms what was issued. It does not show the patient's name, only dispensing recorded in Oryavena, and it is not a legally certified digital signature.</p>
       </div>}
     </>
   )

@@ -37,7 +37,8 @@ public class Records {
     public List<Map<String, Object>> prescriptions(UUID encounterId) {
         var list = db.sql("""
                         select id, status, verification_code "code", allergy_check "allergyCheck", cancel_reason "cancelReason",
-                               issued_at "issuedAt" from prescription where encounter_id = ? order by issued_at""")
+                               issued_at "issuedAt",
+                               dispense_status "dispenseStatus" from prescription where encounter_id = ? order by issued_at""")
                 .param(encounterId).query().listOfRows();
         list.forEach(p -> p.put("items", items((UUID) p.get("id"))));
         return list;

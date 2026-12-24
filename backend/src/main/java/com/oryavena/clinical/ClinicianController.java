@@ -3,6 +3,7 @@ package com.oryavena.clinical;
 import com.oryavena.audit.AuditService;
 import com.oryavena.clinical.Clinicians.Clinician;
 import com.oryavena.common.ApiException;
+import com.oryavena.pharmacy.Orders;
 import com.oryavena.security.Crypto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -55,7 +56,10 @@ public class ClinicianController {
     private final Records records;
     private final AuditService audit;
 
-    public ClinicianController(JdbcClient db, Clinicians clinicians, Records records, AuditService audit) {
+    private final Orders pharmacyOrders;
+
+    public ClinicianController(JdbcClient db, Clinicians clinicians, Records records, AuditService audit, Orders pharmacyOrders) {
+        this.pharmacyOrders = pharmacyOrders;
         this.db = db;
         this.clinicians = clinicians;
         this.records = records;
@@ -326,6 +330,7 @@ public class ClinicianController {
         if (row.isEmpty()) {
             throw ApiException.conflict("NOT_CANCELLABLE", "This prescription cannot be cancelled.", "Reload the visit.");
         }
+        pharmacyOrders.prescriptionCancelled(rxId);
         clinicians.tell((UUID) row.getFirst().get("patient_id"), "A prescription was cancelled. Do not use it; contact your doctor");
         audit("PRESCRIPTION_CANCELLED", (UUID) row.getFirst().get("encounter_id"), c);
     }

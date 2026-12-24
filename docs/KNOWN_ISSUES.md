@@ -32,7 +32,7 @@ Appointments (Batch 4):
 Clinical records (Batch 5):
 - Not clinically or legally reviewed. Which professions may legally prescribe is assumed from the registered system and must be verified.
 - The allergy warning is a name match only: no drug database, brand-to-ingredient mapping, interaction or dose check.
-- Prescriptions carry a check code, not a legally valid digital signature. No dispensing state yet (Batch 7). Drug schedule rules are not enforced.
+- Prescriptions carry a check code, not a legally valid digital signature.
 - Sharing covers health entries and signed visit records, not documents, and is per doctor, not per clinic.
 - A doctor keeps access to visit notes they wrote. Walk-ins without an account cannot have notes.
 - No clinical templates or diagnosis coding. Printing uses the browser's print of the page.
@@ -45,6 +45,14 @@ Consultations and payments (Batch 6):
 - No invoices with tax, clinic settlement, platform commission or partial refunds.
 - The mobile app books clinic visits only and cannot pay online.
 - Background jobs (reminders, held-slot expiry, message sending) run inside the API process.
+
+Pharmacy (Batch 7):
+- Drug law is not implemented or reviewed. The pharmacy itself sets each product's supply category; there are no drug schedules, registers or licence checks.
+- Pharmacist registration is not verified: the organization grants the role.
+- Prescription items are free text. Stock matching and substitute marking compare names, not ingredients or strengths, so the pharmacist must check every line.
+- Prescriptions have no expiry date, and "fully dispensed" is the pharmacist's declaration, not a quantity calculation.
+- No online payment, tax invoice, purchase orders, suppliers, returns or barcode scanning. No delivery partner or tracking.
+- The mobile app has no pharmacy screens.
 
 Mobile app:
 - Type-checked and bundled for Android only; never run on a device or emulator, and no store build.

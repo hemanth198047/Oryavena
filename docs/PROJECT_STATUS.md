@@ -1,6 +1,6 @@
 # Project status (24 December 2026)
 
-Batches 1 to 6 are coded. Next: Batch 7 (see `DEVELOPMENT_ROADMAP.md`).
+Batches 1 to 7 are coded. Next: Batch 8 (see `DEVELOPMENT_ROADMAP.md`).
 
 **Verification so far:** backend and web compile; the mobile app type-checks and bundles for Android but has not run on a device or emulator; the API was started against a local PostgreSQL and the main allow and deny flows walked through by script; web pages opened once in a headless browser. This is a startup check, **not testing**. No test suite exists.
 
@@ -21,3 +21,6 @@ Record-sharing requests and grants with expiry · revocation · doctor view of t
 
 ## Batch 6 (18)
 Video, phone and home-visit booking · remote-consultation consent · encrypted home address and call-back number · doctor-supplied video link shown near the visit time · home visit "on the way" · consultation type on records and prescription check · online payment adapter with signed, repeat-safe webhook (sandbox only) · receipts · payments recorded at the clinic · day's collections · refund-due tracking · waiting list with a 30-minute held slot passed to the next person · view and leave the waiting list · visit and follow-up reminders · notification preferences · SMS/email outbox with retries (log sender only) · unread count · clinic waiting-list view
+
+## Batch 7 (18)
+Pharmacy catalogue with supply category · batch and expiry stock · append-only stock movements · expiry and low-stock alerts · medicine search · pharmacies matching a prescription · prescription and over-the-counter orders · pharmacist quote with marked substitutes · customer acceptance with first-expiry-first reservation · counter dispensing by prescription code · delivery with handover code · full or partial dispensing state · protection against dispensing twice · rejection and cancellation releasing stock · order stopped when a prescription is cancelled · batch recall telling recipients · restricted medicines blocked · pharmacist-only dispensing role

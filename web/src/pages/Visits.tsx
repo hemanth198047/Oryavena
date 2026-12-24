@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../api'
 import { canEdit, has, usePerson } from '../person'
 import { Action, day, List, pretty, Select, when } from '../ui'
+import { OrderPrescription } from './PharmacyShop'
 import { Medicines, NoteView, Referrals } from './VisitParts'
 
 const PERIODS: [string, string][] = [['7', '7 days'], ['30', '30 days'], ['90', '3 months'], ['365', '1 year']]
@@ -35,6 +36,7 @@ function Sharing({ base }: { base: string }) {
 
 export default function Visits() {
   const { person } = usePerson()
+  const [ordering, setOrdering] = useState('')
   const base = `/patients/${person.id}`
   if (!has(person, 'HEALTH')) return <p className="muted">Visit records are not shared with you.</p>
   return (
@@ -53,11 +55,14 @@ export default function Visits() {
               <p className="muted">Check at {window.location.origin}/verify with code <code>{p.code}</code></p>
               {p.status === 'ISSUED' && <div className="row wrap">
                 <button className="quiet" onClick={() => window.print()}>Print</button>
+                {canEdit(person, 'HEALTH') && p.dispenseStatus !== 'FULL' && <button className="quiet" onClick={() => setOrdering(ordering === p.id ? '' : p.id)}>Order from a pharmacy</button>}
                 {canEdit(person, 'HEALTH') && <Action label="Add to my current medicines" run={async () => {
                   const r = await api<{ added: number }>('POST', `${base}/prescriptions/${p.id}/add-medicines`)
                   window.alert(r.added ? `${r.added} added.` : 'Already on your list.'); again()
                 }} />}
               </div>}
+              {p.dispenseStatus !== 'NONE' && <p className="muted">{p.dispenseStatus === 'FULL' ? 'Dispensed.' : 'Partly dispensed.'}</p>}
+              {ordering === p.id && <OrderPrescription rxId={p.id} done={() => { setOrdering(''); window.alert('Sent. Follow it under Pharmacy.') }} />}
             </div>)}
             <Referrals list={v.referrals} />
           </article>}

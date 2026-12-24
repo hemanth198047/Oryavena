@@ -4,8 +4,8 @@
   "name": "Oryavena",
   "approvedPhase": "All batches authorised; testing after coding is complete",
   "status": "IN_DEVELOPMENT",
-  "currentBatch": 6,
-  "nextAction": "Batch 7: pharmacy marketplace, stock and dispensing",
+  "currentBatch": 7,
+  "nextAction": "Batch 8: diagnostics, specimens, reports, critical alerts",
   "modules": {
     "implemented": [
       "identity",
@@ -21,10 +21,10 @@
       "notifications",
       "clinical",
       "consultation",
-      "payments"
+      "payments",
+      "pharmacy"
     ],
     "pending": [
-      "pharmacy",
       "diagnostics",
       "hospital",
       "emergency-ambulance",
@@ -37,7 +37,7 @@
     ]
   },
   "progress": {
-    "batchesCoded": 6,
+    "batchesCoded": 7,
     "batchesPlanned": 18,
     "acceptedCriteria": 0,
     "note": "No criteria are accepted until testing"
@@ -94,5 +94,5 @@
     "commercial": "NOT_STARTED"
   },
   "lastCodeCommit": "2ad7003",
-  "updatedAt": "2026-12-24T20:00:00+05:30"
+  "updatedAt": "2026-12-24T20:15:00+05:30"
 }

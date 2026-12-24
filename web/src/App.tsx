@@ -7,6 +7,8 @@ import Auth from './pages/Auth'
 import Appointments from './pages/Appointments'
 import Card from './pages/Card'
 import Consultations from './pages/Consultations'
+import Dispensary from './pages/Dispensary'
+import PharmacyShop from './pages/PharmacyShop'
 import Verify from './pages/Verify'
 import Visits from './pages/Visits'
 import Notifications from './pages/Notifications'
@@ -35,6 +37,7 @@ function PatientArea() {
         <Route path="/" element={<Home />} />
         <Route path="/appointments" element={<Appointments />} />
         <Route path="/visits" element={<Visits />} />
+        <Route path="/pharmacy" element={<PharmacyShop />} />
         <Route path="/records" element={<Records />} />
         <Route path="/documents" element={<Documents />} />
         <Route path="/timeline" element={<Timeline />} />
@@ -65,8 +68,8 @@ export default function App() {
   const { me, ready, signOut } = useAuth()
   const unread = useUnread(me?.id)
   const links: [string, string][] = me
-    ? [['/', 'Home'], ['/appointments', 'Appointments'], ['/visits', 'Visits'], ['/notifications', unread ? `Notifications (${unread})` : 'Notifications'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
-      ['/find', 'Find care'], ['/practice', 'My practice'], ['/desk', 'Clinic desk'], ['/consultations', 'Consultations'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
+    ? [['/', 'Home'], ['/appointments', 'Appointments'], ['/visits', 'Visits'], ['/pharmacy', 'Pharmacy'], ['/notifications', unread ? `Notifications (${unread})` : 'Notifications'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
+      ['/find', 'Find care'], ['/practice', 'My practice'], ['/desk', 'Clinic desk'], ['/consultations', 'Consultations'], ['/dispensary', 'Dispensary'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
       ...(me.platformAdmin ? [['/platform', 'Platform'] as [string, string]] : [])]
     : [['/find', 'Find care'], ['/', 'Sign in']]
   return (
@@ -95,6 +98,7 @@ export default function App() {
                 <Route path="/practice" element={<Practice />} />
                 <Route path="/desk" element={<Worklist />} />
                 <Route path="/consultations" element={<Consultations />} />
+                <Route path="/dispensary" element={<Dispensary />} />
                 <Route path="/notifications" element={<Notifications />} />
                 <Route path="/history" element={<History />} />
                 <Route path="/settings" element={<Security />} />
