@@ -25,7 +25,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest req) {
         String p = req.getRequestURI();
         return !(p.startsWith("/api/v1/auth/") || p.startsWith("/api/v1/public/emergency-card")
-                || p.startsWith("/api/v1/public/search/") || p.startsWith("/api/v1/public/prescriptions/") || p.startsWith("/api/v1/public/payments/webhook"));
+                || p.startsWith("/api/v1/public/search/") || p.startsWith("/api/v1/public/prescriptions/") || p.startsWith("/api/v1/public/payments/webhook")
+                || p.equals("/api/v1/public/ambulance/requests"));
     }
 
     @Override

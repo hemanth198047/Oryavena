@@ -4,6 +4,7 @@ import { api } from '../api'
 import { useAuth } from '../auth'
 import { Action, Field, Form, List, pretty } from '../ui'
 import Verification from './Verification'
+import { VehicleChecks } from './Dispatch'
 
 export default function Platform() {
   const { me } = useAuth()
@@ -33,6 +34,7 @@ export default function Platform() {
         }}</List>
       </div>
       <Verification />
+      <VehicleChecks />
       <ReviewModeration />
       <div className="card">
         <h2>Users</h2>

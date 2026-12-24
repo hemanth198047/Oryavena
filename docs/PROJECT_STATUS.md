@@ -1,6 +1,6 @@
 # Project status (24 December 2026)
 
-Batches 1 to 10 are coded. Next: Batch 11 (see `DEVELOPMENT_ROADMAP.md`).
+Batches 1 to 11 are coded. Next: Batch 12 (see `DEVELOPMENT_ROADMAP.md`).
 
 **Verification so far:** backend and web compile; the mobile app type-checks and bundles for Android but has not run on a device or emulator; the API was started against a local PostgreSQL and the main allow and deny flows walked through by script; web pages opened once in a headless browser. This is a startup check, **not testing**. No test suite exists.
 
@@ -33,3 +33,6 @@ Departments · wards with type and daily charge · beds and bed states · bed bo
 
 ## Batch 10 (22)
 Inpatient chart with assigned access · observations · doctor-set limits and alerts · nursing, progress, diet and recovery notes · care tasks · nurse handover and receipt · urgent request to the doctor with reminder · inpatient medicine orders · record of doses given, held or refused · nursing shift rota · theatres · procedure booking without clashes · surgeon and anaesthetist assignment · consent record · pre-procedure checklist with emergency override · anaesthesia and surgical records · visitor and attendant passes · ward supplies · equipment service register · housekeeping and automatic bed-cleaning tasks · incident reporting · incident review
+
+## Batch 11 (12)
+Nearby emergency departments by location or city, without sign-in · Ambulance request without sign-in · Request for a patient, sharing blood group, allergies, conditions, medicines and contacts · Operator vehicle registry with crew · Platform check of vehicle and crew before dispatch · Offers to the nearest suitable operators with a time limit · Accept or decline by dispatcher · Crew trip status and live position · Private tracking by token, with cancel · Hospital notice of incoming patient, handover notes and acknowledgement · Release and timeout fallback to 108/112 · Text emergency contacts with location from the user's own phone

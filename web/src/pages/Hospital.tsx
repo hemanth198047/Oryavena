@@ -3,6 +3,7 @@ import { api } from '../api'
 import { rupees } from '../directory'
 import { Action, day, Field, Form, List, pretty, Problem, Row, Select, useLoad, when } from '../ui'
 import Chart, { useChart } from './Chart'
+import Incoming from './Incoming'
 import { Housekeeping, Incidents, Rota, Supplies, Theatre, Visitors } from './Operations'
 
 const CATEGORIES = ['GENERAL', 'SEMI_PRIVATE', 'PRIVATE', 'HDU', 'ICU']
@@ -180,7 +181,7 @@ export default function Hospital() {
   if (!f) return <><h1>Hospital</h1><p className="muted">Nothing to manage. A verified hospital listing and a staff role in it are needed.</p></>
   const base = `/hospital/${f.id}`
   const tabs = [...(f.desk || f.billing ? ['Admissions'] : []), ...(f.nurse ? ['My patients'] : []),
-    ...(f.desk ? ['Bed board', 'Theatre', 'Shifts', 'Visitors', 'Supplies', 'Housekeeping'] : []), 'Incidents', ...(f.setup ? ['Setup'] : [])]
+    ...(f.desk ? ['Incoming', 'Bed board', 'Theatre', 'Shifts', 'Visitors', 'Supplies', 'Housekeeping'] : []), 'Incidents', ...(f.setup ? ['Setup'] : [])]
   const view = tabs.includes(tab) ? tab : tabs[0]
   return (
     <>
@@ -190,6 +191,7 @@ export default function Hospital() {
       <div key={f.id + view}>
         {view === 'Admissions' && <AdmissionList base={base} can={f} />}
         {view === 'My patients' && <MyPatients base={base} />}
+        {view === 'Incoming' && <Incoming base={base} />}
         {view === 'Bed board' && <Board base={base} />}
         {view === 'Theatre' && <Theatre base={base} setup={f.setup} />}
         {view === 'Shifts' && <Rota base={base} setup={f.setup} />}

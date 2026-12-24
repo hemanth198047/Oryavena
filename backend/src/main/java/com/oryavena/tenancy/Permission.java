@@ -16,7 +16,11 @@ public enum Permission {
     HOSPITAL_DESK(true),
     HOSPITAL_BILLING(true),
     /** A nurse's assigned patients. */
-    WARD_CARE(true);
+    WARD_CARE(true),
+    /** Ambulance vehicles and their crew. */
+    FLEET(true),
+    DISPATCH(true),
+    AMBULANCE_CREW_WORK(true);
 
     private final boolean requiresMfa;
 

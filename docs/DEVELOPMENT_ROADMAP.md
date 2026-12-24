@@ -15,8 +15,8 @@ Numbers below are batches, ordered to follow the phases in the source guides.
 | 8 | Diagnostics, specimens, reports, critical alerts | Coded |
 | 9 | Hospital OPD, admissions, beds, discharge | Coded |
 | 10 | Nursing, operation theatre, hospital operations | Coded |
-| 11 | Emergency and ambulance | Next |
-| 12 | Therapy, AYUSH, home care, equipment | Pending |
+| 11 | Emergency and ambulance | Coded |
+| 12 | Therapy, AYUSH, home care, equipment | Next |
 | 13 | Insurance, claims, settlements, financial reports | Pending |
 | 14 | Preventive care and wellness | Pending |
 | 15 | AI layer: reviewed routing, drafting, governance | Pending |

@@ -17,6 +17,7 @@ import Results from './pages/Results'
 import Hospital from './pages/Hospital'
 import Stays from './pages/Stays'
 import Inpatients from './pages/Inpatients'
+import Dispatch from './pages/Dispatch'
 import Notifications from './pages/Notifications'
 import Worklist from './pages/Worklist'
 import Documents from './pages/Documents'
@@ -77,7 +78,7 @@ export default function App() {
   const unread = useUnread(me?.id)
   const links: [string, string][] = me
     ? [['/', 'Home'], ['/appointments', 'Appointments'], ['/visits', 'Visits'], ['/pharmacy', 'Pharmacy'], ['/tests', 'Tests'], ['/stays', 'Hospital stays'], ['/notifications', unread ? `Notifications (${unread})` : 'Notifications'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
-      ['/find', 'Find care'], ['/practice', 'My practice'], ['/desk', 'Clinic desk'], ['/consultations', 'Consultations'], ['/dispensary', 'Dispensary'], ['/results', 'Results'], ['/lab', 'Lab'], ['/inpatients', 'Inpatients'], ['/hospital', 'Hospital'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
+      ['/find', 'Find care'], ['/practice', 'My practice'], ['/desk', 'Clinic desk'], ['/consultations', 'Consultations'], ['/dispensary', 'Dispensary'], ['/results', 'Results'], ['/lab', 'Lab'], ['/inpatients', 'Inpatients'], ['/hospital', 'Hospital'], ['/dispatch', 'Dispatch'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
       ...(me.platformAdmin ? [['/platform', 'Platform'] as [string, string]] : [])]
     : [['/find', 'Find care'], ['/', 'Sign in']]
   return (
@@ -107,6 +108,7 @@ export default function App() {
                 <Route path="/desk" element={<Worklist />} />
                 <Route path="/consultations" element={<Consultations />} />
                 <Route path="/dispensary" element={<Dispensary />} />
+                <Route path="/dispatch" element={<Dispatch />} />
                 <Route path="/hospital" element={<Hospital />} />
                 <Route path="/inpatients" element={<Inpatients />} />
                 <Route path="/lab" element={<Lab />} />

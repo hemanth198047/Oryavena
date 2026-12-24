@@ -83,6 +83,15 @@ Ward, theatre and operations (Batch 10). Needs review by nursing and clinical le
 - No procurement or purchase orders, waste records, dietary kitchen orders, or discharge-time reconciliation of inpatient orders.
 - Visitor passes are a list; there is no printed pass or gate check.
 
+Emergency (Batch 11):
+- Dispatchers are alerted only in the app, and must keep the Dispatch page open. No phone, SMS or push alert. This must be solved before any real use.
+- Search radius (30 km), answer time (90 s) and operators asked at once (3) are placeholders.
+- No address lookup, maps or calculated arrival time. The estimate shown is the dispatcher's. Location sharing stops when the crew's browser is in the background.
+- Request phone numbers are not verified; the only abuse control is a per-IP rate limit.
+- Charges are recorded, not collected. Vehicle and crew checks are a manual review of typed details.
+- Emergency departments are self-declared by facilities.
+- The mobile app has no ambulance request yet. Legal and regulatory review is needed before launch.
+
 Mobile app:
 - Hospital stays are not in the mobile app yet.
 - Tests and reports are not in the mobile app yet.
