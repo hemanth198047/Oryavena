@@ -6,14 +6,16 @@ import static com.oryavena.tenancy.Permission.*;
 
 /** Deny by default. Administrative roles grant no access to clinical records. */
 public enum Role {
-    ORG_ADMIN(Set.of(ORG_READ, ORG_MANAGE, BRANCH_MANAGE, MEMBER_READ, MEMBER_MANAGE, AUDIT_READ, FACILITY_MANAGE, PHARMACY)),
-    BRANCH_ADMIN(Set.of(ORG_READ, MEMBER_READ, MEMBER_MANAGE, PHARMACY)),
+    ORG_ADMIN(Set.of(ORG_READ, ORG_MANAGE, BRANCH_MANAGE, MEMBER_READ, MEMBER_MANAGE, AUDIT_READ, FACILITY_MANAGE, PHARMACY, LAB_CATALOGUE)),
+    BRANCH_ADMIN(Set.of(ORG_READ, MEMBER_READ, MEMBER_MANAGE, PHARMACY, LAB_CATALOGUE)),
     DOCTOR(Set.of(ORG_READ)),
     NURSE(Set.of(ORG_READ)),
     THERAPIST(Set.of(ORG_READ)),
     RECEPTIONIST(Set.of(ORG_READ)),
     PHARMACIST(Set.of(ORG_READ, PHARMACY, DISPENSE)),
-    LAB_TECHNICIAN(Set.of(ORG_READ)),
+    LAB_TECHNICIAN(Set.of(ORG_READ, LAB_WORK)),
+    /** Pathologist or radiologist who signs reports out. */
+    DIAGNOSTIC_SIGNATORY(Set.of(ORG_READ, LAB_CATALOGUE, LAB_WORK, LAB_VERIFY)),
     BILLING(Set.of(ORG_READ));
 
     private final Set<Permission> permissions;

@@ -54,7 +54,19 @@ Pharmacy (Batch 7):
 - No online payment, tax invoice, purchase orders, suppliers, returns or barcode scanning. No delivery partner or tracking.
 - The mobile app has no pharmacy screens.
 
+Diagnostics (Batch 8):
+- Critical alerts are in-app notifications only. A laboratory must telephone; the screen records that it did.
+- A result the patient booked without a doctor's request alerts only the centre's signatories.
+- The 30-minute escalation time is a placeholder. A clinical lead must set it.
+- Reference and critical ranges are typed by the centre, one set per test: nothing varies them by age, sex or method.
+- The organization admin assigns the report signatory role. The platform does not verify that person's pathology or radiology qualification (needed before real use).
+- Files cannot be added once a report has been released, and there is no malware scan.
+- No analyser (machine) integration, printed report, or barcode label printing. The custody record has no screen yet.
+- Tests are paid at the centre; no online payment. A home collection request has no collector assignment or slot.
+- Accreditation and legal report-format requirements have not been reviewed.
+
 Mobile app:
+- Tests and reports are not in the mobile app yet.
 - Type-checked and bundled for Android only; never run on a device or emulator, and no store build.
 - No registration, documents, family management, check-in by location or offline records.
 

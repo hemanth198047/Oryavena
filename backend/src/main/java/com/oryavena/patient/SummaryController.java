@@ -52,6 +52,14 @@ public class SummaryController {
                                  (r.issued_at at time zone 'Asia/Kolkata')::date, r.status, 'CLINICIAN'
                           from prescription r join practitioner p on p.id = r.practitioner_id join encounter e on e.id = r.encounter_id
                           where :health and r.patient_id = :p and (:conf or not e.confidential)
+                          union all
+                          select o.id, 'TEST_REPORT', t.name || ' at ' || f.name,
+                                 (r.created_at at time zone 'Asia/Kolkata')::date, 'RELEASED', 'LABORATORY'
+                          from lab_order o join facility f on f.id = o.facility_id join lab_order_item i on i.order_id = o.id
+                          join lab_test t on t.id = i.test_id join lab_report r on r.item_id = i.id and r.version =
+                               (select max(version) from lab_report x where x.item_id = i.id and x.status = 'RELEASED')
+                          left join test_request q on q.id = o.request_id left join encounter e on e.id = q.encounter_id
+                          where :health and o.patient_id = :p and (:conf or e.confidential is not true)
                         ) t order by "date" desc limit 200""")
                 .param("health", health != null).param("docs", docs != null).param("p", patientId)
                 .param("conf", confidential).param("appts", visits != null).query().listOfRows();

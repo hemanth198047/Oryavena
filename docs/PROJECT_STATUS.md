@@ -1,6 +1,6 @@
 # Project status (24 December 2026)
 
-Batches 1 to 7 are coded. Next: Batch 8 (see `DEVELOPMENT_ROADMAP.md`).
+Batches 1 to 8 are coded. Next: Batch 9 (see `DEVELOPMENT_ROADMAP.md`).
 
 **Verification so far:** backend and web compile; the mobile app type-checks and bundles for Android but has not run on a device or emulator; the API was started against a local PostgreSQL and the main allow and deny flows walked through by script; web pages opened once in a headless browser. This is a startup check, **not testing**. No test suite exists.
 
@@ -24,3 +24,6 @@ Video, phone and home-visit booking · remote-consultation consent · encrypted 
 
 ## Batch 7 (18)
 Pharmacy catalogue with supply category · batch and expiry stock · append-only stock movements · expiry and low-stock alerts · medicine search · pharmacies matching a prescription · prescription and over-the-counter orders · pharmacist quote with marked substitutes · customer acceptance with first-expiry-first reservation · counter dispensing by prescription code · delivery with handover code · full or partial dispensing state · protection against dispensing twice · rejection and cancellation releasing stock · order stopped when a prescription is cancelled · batch recall telling recipients · restricted medicines blocked · pharmacist-only dispensing role
+
+## Batch 8 (20)
+Laboratory and imaging test list with reference and critical ranges · public test search with price and preparation · doctor's test request from a visit · patient booking · home collection request with encrypted address · accept, reject and cancel · numbered sample labels · unusable sample and recollection · append-only custody record · measured results with abnormal and critical flags · written imaging reports · encrypted report files · report signatory role · release only by a second person · versioned corrections with a reason · critical-result alerts that need acknowledgement · reminder when unacknowledged · patient reports and one-measure history · doctor's results view · reports on the timeline

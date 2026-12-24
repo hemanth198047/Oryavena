@@ -5,7 +5,12 @@ public enum Permission {
     /** Catalogue and stock. */
     PHARMACY(true),
     /** Handing medicines to patients: pharmacists only. */
-    DISPENSE(true);
+    DISPENSE(true),
+    LAB_CATALOGUE(true),
+    /** Samples and result entry. */
+    LAB_WORK(true),
+    /** Releasing reports. */
+    LAB_VERIFY(true);
 
     private final boolean requiresMfa;
 

@@ -91,6 +91,13 @@ function Encounter({ id, back }: { id: string; back: () => void }) {
         {e.canPrescribe ? <Prescribe encounterId={id} done={reload} /> : <p className="muted">Prescribing is not enabled for your profession.</p>}
       </div>}
       <div className="card">
+        <h2>Tests</h2>
+        <Form submit="Ask for tests" done="Sent to the patient." onSubmit={async (f, form) => { await api('POST', `${base}/test-requests`, { tests: f.tests, notes: f.notes || null }); form.reset() }}>
+          <Field label="Tests wanted" name="tests" maxLength={1000} required />
+          <Field label="Note for the laboratory" name="notes" maxLength={1000} />
+        </Form>
+      </div>
+      <div className="card">
         <h2>Referrals</h2>
         <Referrals list={e.referrals} />
         <Form submit="Add referral" done="Added." onSubmit={async (f, form) => { await api('POST', `${base}/referrals`, f); form.reset(); reload() }}>

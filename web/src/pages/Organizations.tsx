@@ -4,7 +4,7 @@ import OrgListings from './OrgListings'
 import { Action, Field, Form, List, pretty, Row, Select, useLoad } from '../ui'
 
 const TYPES = ['CLINIC', 'HOSPITAL', 'PHARMACY', 'LABORATORY', 'AMBULANCE', 'HOMECARE', 'THERAPY', 'CORPORATE']
-const ROLES = ['DOCTOR', 'NURSE', 'THERAPIST', 'RECEPTIONIST', 'PHARMACIST', 'LAB_TECHNICIAN', 'BILLING', 'BRANCH_ADMIN', 'ORG_ADMIN']
+const ROLES = ['DOCTOR', 'NURSE', 'THERAPIST', 'RECEPTIONIST', 'PHARMACIST', 'LAB_TECHNICIAN', 'DIAGNOSTIC_SIGNATORY', 'BILLING', 'BRANCH_ADMIN', 'ORG_ADMIN']
 
 function Manage({ org }: { org: Row }) {
   const [n, setN] = useState(0)
