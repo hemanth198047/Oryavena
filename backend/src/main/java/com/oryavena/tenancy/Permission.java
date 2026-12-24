@@ -10,7 +10,13 @@ public enum Permission {
     /** Samples and result entry. */
     LAB_WORK(true),
     /** Releasing reports. */
-    LAB_VERIFY(true);
+    LAB_VERIFY(true),
+    HOSPITAL_SETUP(true),
+    /** Registration, admissions and beds. */
+    HOSPITAL_DESK(true),
+    HOSPITAL_BILLING(true),
+    /** A nurse's assigned patients. */
+    WARD_CARE(true);
 
     private final boolean requiresMfa;
 

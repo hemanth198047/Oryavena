@@ -13,8 +13,8 @@ Numbers below are batches, ordered to follow the phases in the source guides.
 | 6 | Online and home consultation, notifications, payments, waiting lists | Coded |
 | 7 | Pharmacy marketplace, stock and dispensing | Coded |
 | 8 | Diagnostics, specimens, reports, critical alerts | Coded |
-| 9 | Hospital OPD, admissions, beds, discharge | Next |
-| 10 | Nursing, operation theatre, hospital operations | Pending |
+| 9 | Hospital OPD, admissions, beds, discharge | Coded |
+| 10 | Nursing, operation theatre, hospital operations | Next |
 | 11 | Emergency and ambulance | Pending |
 | 12 | Therapy, AYUSH, home care, equipment | Pending |
 | 13 | Insurance, claims, settlements, financial reports | Pending |

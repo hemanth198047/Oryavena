@@ -65,7 +65,16 @@ Diagnostics (Batch 8):
 - Tests are paid at the centre; no online payment. A home collection request has no collector assignment or slot.
 - Accreditation and legal report-format requirements have not been reviewed.
 
+Hospital (Batch 9):
+- Bed days are charged per started 24 hours at the rate of the bed held when each began. The 4-hour bed hold is also a placeholder. Each hospital needs its own rules.
+- Deposits are only recorded. No online payment, tax, package rates, insurance claim or cashless approval (Batch 13).
+- A patient without an Oryavena account or family profile cannot be registered or admitted.
+- No inpatient progress notes, vitals, orders, medication administration or operating theatre yet (Batch 10).
+- Awaited results listed to the attending doctor cover tests they asked for, unless the patient shares their record.
+- The discharge summary format and legal records (consent forms, death and medico-legal documents) have not been reviewed.
+
 Mobile app:
+- Hospital stays are not in the mobile app yet.
 - Tests and reports are not in the mobile app yet.
 - Type-checked and bundled for Android only; never run on a device or emulator, and no store build.
 - No registration, documents, family management, check-in by location or offline records.

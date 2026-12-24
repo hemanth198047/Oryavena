@@ -47,6 +47,7 @@ function Prescribe({ encounterId, done }: { encounterId: string; done: () => voi
 function Encounter({ id, back }: { id: string; back: () => void }) {
   const { data: e, error, reload } = useLoad<Row>(`/clinician/encounters/${id}`)
   const specialties = useLoad<Row[]>('/public/specialties')
+  const hospitals = useLoad<Row[]>('/clinician/hospitals')
   if (error) return <><Problem error={error} /><button className="quiet" onClick={back}>Back</button></>
   if (!e || !specialties.data) return <p role="status">Loading…</p>
   const v = e.versions[0]
@@ -97,6 +98,15 @@ function Encounter({ id, back }: { id: string; back: () => void }) {
           <Field label="Note for the laboratory" name="notes" maxLength={1000} />
         </Form>
       </div>
+      {!!hospitals.data?.length && <details className="card"><summary>Ask for hospital admission</summary>
+        <Form submit="Send request" done="Sent to the hospital." onSubmit={async v => { await api('POST', `${base}/admission-request`, { ...v, expectedDays: Number(v.expectedDays) }) }}>
+          <Select label="Hospital" name="facilityId" options={hospitals.data.map(h => [h.id, `${h.name}, ${h.city}`] as [string, string])} />
+          <Select label="Priority" name="priority" options={['ROUTINE', 'URGENT', 'EMERGENCY']} />
+          <Select label="Ward type" name="category" options={['GENERAL', 'SEMI_PRIVATE', 'PRIVATE', 'HDU', 'ICU']} />
+          <Field label="Expected days" name="expectedDays" type="number" min={1} max={365} defaultValue={1} required />
+          <Field label="Reason for admission" name="reason" maxLength={1000} required />
+        </Form>
+      </details>}
       <div className="card">
         <h2>Referrals</h2>
         <Referrals list={e.referrals} />

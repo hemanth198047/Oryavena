@@ -60,6 +60,11 @@ public class SummaryController {
                                (select max(version) from lab_report x where x.item_id = i.id and x.status = 'RELEASED')
                           left join test_request q on q.id = o.request_id left join encounter e on e.id = q.encounter_id
                           where :health and o.patient_id = :p and (:conf or e.confidential is not true)
+                          union all
+                          select x.id, 'HOSPITAL_STAY', 'Discharged from ' || f.name,
+                                 (x.discharged_at at time zone 'Asia/Kolkata')::date, x.status, 'HOSPITAL'
+                          from admission x join facility f on f.id = x.facility_id
+                          where :health and x.patient_id = :p and x.status = 'DISCHARGED' and (:conf or not x.confidential)
                         ) t order by "date" desc limit 200""")
                 .param("health", health != null).param("docs", docs != null).param("p", patientId)
                 .param("conf", confidential).param("appts", visits != null).query().listOfRows();
