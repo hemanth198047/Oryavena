@@ -4,8 +4,8 @@
   "name": "Oryavena",
   "approvedPhase": "All batches authorised; testing after coding is complete",
   "status": "IN_DEVELOPMENT",
-  "currentBatch": 11,
-  "nextAction": "Batch 12: therapy, AYUSH, home care and equipment",
+  "currentBatch": 12,
+  "nextAction": "Batch 13: insurance and finance",
   "modules": {
     "implemented": [
       "identity",
@@ -25,10 +25,10 @@
       "pharmacy",
       "diagnostics",
       "hospital",
-      "emergency-ambulance"
+      "emergency-ambulance",
+      "therapy-homecare"
     ],
     "pending": [
-      "therapy-homecare",
       "insurance-claims",
       "preventive",
       "ai",
@@ -37,7 +37,7 @@
     ]
   },
   "progress": {
-    "batchesCoded": 11,
+    "batchesCoded": 12,
     "batchesPlanned": 18,
     "acceptedCriteria": 0,
     "note": "No criteria are accepted until testing"

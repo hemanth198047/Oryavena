@@ -92,6 +92,16 @@ Emergency (Batch 11):
 - Emergency departments are self-declared by facilities.
 - The mobile app has no ambulance request yet. Legal and regulatory review is needed before launch.
 
+Therapy, home care, equipment (Batch 12):
+- Payments and refunds are recorded by staff; no money moves.
+- Home nursing, palliative care and remote monitoring are not offered: the Bible defers them until licensed staff and staffed escalation exist.
+- Incident alerts are in-app only.
+- Credential checks are a manual review of typed details. Regulated-device checks are a typed note by the supplier.
+- Group therapy, service ratings, clinician referral documents and equipment installation are not built.
+- Delivery, maintenance schedules and overdue rentals have no automatic reminders.
+- The web menu shows every staff page to every user (the pages themselves are access-checked). It needs a role-based menu.
+- The mobile app has none of these screens.
+
 Mobile app:
 - Hospital stays are not in the mobile app yet.
 - Tests and reports are not in the mobile app yet.

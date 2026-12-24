@@ -5,7 +5,7 @@ Modular monolith: Java 21, Spring Boot 4.2, PostgreSQL, Flyway, `JdbcClient` wit
 ## Packages (`backend/src/main/java/com/oryavena`)
 `common` errors, config · `security` tokens, encryption, TOTP, rate limit · `audit` append-only log ·
 `identity` accounts, OTP, sessions, MFA · `tenancy` organizations, branches, roles · `platform` administration, public emergency info ·
-`patient` records, family, sharing, documents · `directory` providers, verification, public search · `scheduling` hours, appointments, queue, reviews · `notification` in-app messages · `clinical` consent, visit notes, prescriptions, referrals · `payment` adapter, signed events, refunds due · `pharmacy` catalogue, stock, orders, dispensing · `diagnostics` test catalogue, samples, reports, critical alerts · `hospital` wards, beds, admissions, discharge, bills, ward chart, theatre, operations; `emergency` ambulance requests, dispatch, trips.
+`patient` records, family, sharing, documents · `directory` providers, verification, public search · `scheduling` hours, appointments, queue, reviews · `notification` in-app messages · `clinical` consent, visit notes, prescriptions, referrals · `payment` adapter, signed events, refunds due · `pharmacy` catalogue, stock, orders, dispensing · `diagnostics` test catalogue, samples, reports, critical alerts · `hospital` wards, beds, admissions, discharge, bills, ward chart, theatre, operations; `emergency` ambulance requests, dispatch, trips; `care` therapy and home visits; `equipment` rental and sale.
 
 ## Decisions
 - **Sessions:** 10-minute signed access token held in memory; rotating refresh token in an HttpOnly SameSite=Strict cookie. Reusing a rotated token revokes the session. Each request re-reads session and user, so revocation is immediate.

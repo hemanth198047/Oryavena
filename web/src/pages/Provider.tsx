@@ -32,6 +32,8 @@ export function Doctor() {
         <p><span className="tag">Registration checked {day(d.verifiedAt)}</span> <span className="tag">{pretty(d.practiceSystem)}</span></p>
         <p>{d.registrationCouncil}, number {d.registrationNumber}{d.registrationValidUntil && ` · valid to ${day(d.registrationValidUntil)}`}</p>
         <p>{d.qualifications}</p>
+        {['AYURVEDA', 'YOGA_NATUROPATHY', 'UNANI', 'SIDDHA', 'SOWA_RIGPA', 'HOMOEOPATHY'].includes(d.practiceSystem) &&
+          <p className="muted">This practitioner works in {pretty(d.practiceSystem)}, a traditional or complementary system. The evidence for its treatments varies. It is not a replacement for emergency care or other treatment you need, and tell each clinician what you are taking.</p>}
         <ul>{d.specialties.map((s: Row) => <li key={s.code}><strong>{s.name}</strong>: {s.plainText}</li>)}</ul>
         <p>Speaks {languageNames(d.languages)}{d.practisingSince && ` · practising since ${d.practisingSince} (stated by the doctor)`}</p>
         {d.bio && <p>{d.bio} <span className="muted">(written by the doctor)</span></p>}

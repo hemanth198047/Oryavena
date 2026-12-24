@@ -1,6 +1,6 @@
 # Project status (24 December 2026)
 
-Batches 1 to 11 are coded. Next: Batch 12 (see `DEVELOPMENT_ROADMAP.md`).
+Batches 1 to 12 are coded. Next: Batch 13 (see `DEVELOPMENT_ROADMAP.md`).
 
 **Verification so far:** backend and web compile; the mobile app type-checks and bundles for Android but has not run on a device or emulator; the API was started against a local PostgreSQL and the main allow and deny flows walked through by script; web pages opened once in a headless browser. This is a startup check, **not testing**. No test suite exists.
 
@@ -36,3 +36,6 @@ Inpatient chart with assigned access · observations · doctor-set limits and al
 
 ## Batch 11 (12)
 Nearby emergency departments by location or city, without sign-in · Ambulance request without sign-in · Request for a patient, sharing blood group, allergies, conditions, medicines and contacts · Operator vehicle registry with crew · Platform check of vehicle and crew before dispatch · Offers to the nearest suitable operators with a time limit · Accept or decline by dispatcher · Crew trip status and live position · Private tracking by token, with cancel · Hospital notice of incoming patient, handover notes and acknowledgement · Release and timeout fallback to 108/112 · Text emergency contacts with location from the user's own phone
+
+## Batch 12 (13)
+Therapist and care worker credentials with platform check · Therapy and AYUSH packages · Append-only session credit ledger · Session booking without double booking, with cancellation notice rule · Package refunds with administrator approval · Care plans, precautions, session notes and outcome measures · Home exercises with daily pain log · Home visits with radius, consent and assignment · Door-code check-in, check-out and incident reporting · Equipment catalogue and serial units with cleaning and maintenance log · Rent or buy, extend, deliver and return without double booking · Return inspection and deposit refund · AYUSH disclosure on practitioner profiles

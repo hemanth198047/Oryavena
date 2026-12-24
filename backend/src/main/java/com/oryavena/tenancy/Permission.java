@@ -20,7 +20,13 @@ public enum Permission {
     /** Ambulance vehicles and their crew. */
     FLEET(true),
     DISPATCH(true),
-    AMBULANCE_CREW_WORK(true);
+    AMBULANCE_CREW_WORK(true),
+    /** Packages, home services, equipment catalogue and refunds. */
+    CARE_MANAGE(true),
+    /** Bookings, assignments, deliveries and payments received. */
+    CARE_DESK(true),
+    /** A therapist's or care worker's own assignments. */
+    CARE_WORK(true);
 
     private final boolean requiresMfa;
 
