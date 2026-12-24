@@ -2,6 +2,7 @@ package com.oryavena.patient;
 
 import com.oryavena.audit.AuditService;
 import com.oryavena.common.ApiException;
+import com.oryavena.common.DocumentStorage;
 import com.oryavena.security.Crypto;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.*;
@@ -56,7 +57,7 @@ public class DocumentController {
             throw ApiException.badRequest("VALIDATION", "Enter a title and choose a category.");
         }
         byte[] data = file.getBytes();
-        String mime = sniff(data);
+        String mime = DocumentStorage.sniff(data);
         UUID id = UUID.randomUUID();
         UUID key = UUID.randomUUID();
         storage.put(key, data);
@@ -102,21 +103,5 @@ public class DocumentController {
                 .params(id, patientId, a.seesConfidential()).update() == 1) {
             audit.success(a.userId(), "DOCUMENT_REMOVED", "DOCUMENT", id, a.subjectUserId(), null);
         }
-    }
-
-    /** Type is decided by content, never by the client's file name or header. */
-    private static String sniff(byte[] d) {
-        if (starts(d, 0x25, 0x50, 0x44, 0x46, 0x2D)) return "application/pdf";
-        if (starts(d, 0x89, 0x50, 0x4E, 0x47)) return "image/png";
-        if (starts(d, 0xFF, 0xD8, 0xFF)) return "image/jpeg";
-        throw ApiException.badRequest("FILE_TYPE", "Only PDF, PNG and JPEG files can be uploaded.");
-    }
-
-    private static boolean starts(byte[] d, int... magic) {
-        if (d.length < magic.length) return false;
-        for (int i = 0; i < magic.length; i++) {
-            if ((d[i] & 0xff) != magic[i]) return false;
-        }
-        return true;
     }
 }

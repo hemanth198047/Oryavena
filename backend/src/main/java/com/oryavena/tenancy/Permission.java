@@ -1,7 +1,7 @@
 package com.oryavena.tenancy;
 
 public enum Permission {
-    ORG_READ(false), ORG_MANAGE(true), BRANCH_MANAGE(true), MEMBER_READ(false), MEMBER_MANAGE(true), AUDIT_READ(true);
+    ORG_READ(false), ORG_MANAGE(true), BRANCH_MANAGE(true), MEMBER_READ(false), MEMBER_MANAGE(true), AUDIT_READ(true), FACILITY_MANAGE(true);
 
     private final boolean requiresMfa;
 

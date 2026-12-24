@@ -45,3 +45,7 @@ code { word-break: break-all; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 fieldset { border: 1px solid var(--line); border-radius: 8px; }
 label.card { max-width: 22rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: .4rem .6rem; border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; }

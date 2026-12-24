@@ -10,6 +10,9 @@ import Profile from './pages/Profile'
 import Records from './pages/Records'
 import Timeline from './pages/Timeline'
 import Emergency from './pages/Emergency'
+import FindCare from './pages/FindCare'
+import Practice from './pages/Practice'
+import { Doctor, Facility } from './pages/Provider'
 import History from './pages/History'
 import Organizations from './pages/Organizations'
 import Platform from './pages/Platform'
@@ -37,9 +40,9 @@ export default function App() {
   const { me, ready, signOut } = useAuth()
   const links: [string, string][] = me
     ? [['/', 'Home'], ['/records', 'Health record'], ['/documents', 'Documents'], ['/timeline', 'Timeline'], ['/profile', 'Profile'], ['/family', 'Family'],
-      ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
+      ['/find', 'Find care'], ['/practice', 'My practice'], ['/organizations', 'Organizations'], ['/history', 'Access history'], ['/settings', 'Settings'],
       ...(me.platformAdmin ? [['/platform', 'Platform'] as [string, string]] : [])]
-    : []
+    : [['/find', 'Find care'], ['/', 'Sign in']]
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -55,10 +58,14 @@ export default function App() {
         <Routes>
           <Route path="/emergency" element={<Emergency />} />
           <Route path="/card" element={<Card />} />
+          <Route path="/find" element={<FindCare />} />
+          <Route path="/doctors/:id" element={<Doctor />} />
+          <Route path="/facilities/:id" element={<Facility />} />
           {!ready ? <Route path="*" element={<p role="status">Loading…</p>} />
             : !me ? <Route path="*" element={<Auth />} />
               : <>
                 <Route path="/organizations" element={<Organizations />} />
+                <Route path="/practice" element={<Practice />} />
                 <Route path="/history" element={<History />} />
                 <Route path="/settings" element={<Security />} />
                 <Route path="/platform" element={<Platform />} />

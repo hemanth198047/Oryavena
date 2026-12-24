@@ -24,7 +24,8 @@ export function setToken(token: string | null) { accessToken = token }
 
 async function send(method: string, path: string, body?: unknown): Promise<Response> {
   const headers: Record<string, string> = { 'X-Requested-With': 'web' }
-  if (accessToken) headers.Authorization = `Bearer ${accessToken}`
+  // Public and cookie-based endpoints get no bearer token: an expired one would make them fail (sign-out included).
+  if (accessToken && !path.startsWith('/public/') && !path.startsWith('/auth/')) headers.Authorization = `Bearer ${accessToken}`
   const form = body instanceof FormData
   if (body !== undefined && !form) headers['Content-Type'] = 'application/json'
   try {

@@ -6,7 +6,7 @@ import static com.oryavena.tenancy.Permission.*;
 
 /** Deny by default. Administrative roles grant no access to clinical records. */
 public enum Role {
-    ORG_ADMIN(Set.of(ORG_READ, ORG_MANAGE, BRANCH_MANAGE, MEMBER_READ, MEMBER_MANAGE, AUDIT_READ)),
+    ORG_ADMIN(Set.of(ORG_READ, ORG_MANAGE, BRANCH_MANAGE, MEMBER_READ, MEMBER_MANAGE, AUDIT_READ, FACILITY_MANAGE)),
     BRANCH_ADMIN(Set.of(ORG_READ, MEMBER_READ, MEMBER_MANAGE)),
     DOCTOR(Set.of(ORG_READ)),
     NURSE(Set.of(ORG_READ)),

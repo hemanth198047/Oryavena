@@ -4,25 +4,84 @@
   "name": "Oryavena",
   "approvedPhase": "All batches authorised; testing after coding is complete",
   "status": "IN_DEVELOPMENT",
-  "currentBatch": 2,
-  "nextAction": "Batch 3: provider directory and discovery",
+  "currentBatch": 3,
+  "nextAction": "Batch 4: scheduling, appointments, reviews and mobile shell",
   "modules": {
-    "implemented": ["identity", "tenancy", "audit", "platform-admin", "patient", "family-sharing", "documents", "web"],
-    "pending": ["discovery", "scheduling", "clinical", "consultation", "payments", "pharmacy", "diagnostics", "hospital", "emergency-ambulance", "therapy-homecare", "insurance-claims", "preventive", "ai", "mobile", "subscriptions"]
+    "implemented": [
+      "identity",
+      "tenancy",
+      "audit",
+      "platform-admin",
+      "patient",
+      "family-sharing",
+      "documents",
+      "directory",
+      "web"
+    ],
+    "pending": [
+      "scheduling",
+      "clinical",
+      "consultation",
+      "payments",
+      "pharmacy",
+      "diagnostics",
+      "hospital",
+      "emergency-ambulance",
+      "therapy-homecare",
+      "insurance-claims",
+      "preventive",
+      "ai",
+      "mobile",
+      "subscriptions"
+    ]
   },
-  "progress": { "batchesCoded": 2, "batchesPlanned": 18, "acceptedCriteria": 0, "note": "No criteria are accepted until testing" },
-  "testResults": { "status": "NOT_STARTED" },
+  "progress": {
+    "batchesCoded": 3,
+    "batchesPlanned": 18,
+    "acceptedCriteria": 0,
+    "note": "No criteria are accepted until testing"
+  },
+  "testResults": {
+    "status": "NOT_STARTED"
+  },
   "integrations": [
-    { "name": "sms-email-otp", "state": "DEV_LOG_ONLY", "releaseBlocker": true },
-    { "name": "malware-scanning", "state": "NOT_STARTED", "releaseBlocker": true },
-    { "name": "object-storage", "state": "LOCAL_DISK", "releaseBlocker": false },
-    { "name": "abdm", "state": "NOT_STARTED", "releaseBlocker": false }
+    {
+      "name": "sms-email-otp",
+      "state": "DEV_LOG_ONLY",
+      "releaseBlocker": true
+    },
+    {
+      "name": "malware-scanning",
+      "state": "NOT_STARTED",
+      "releaseBlocker": true
+    },
+    {
+      "name": "object-storage",
+      "state": "LOCAL_DISK",
+      "releaseBlocker": false
+    },
+    {
+      "name": "abdm",
+      "state": "NOT_STARTED",
+      "releaseBlocker": false
+    }
   ],
-  "requiredCredentials": ["SMS/email provider (needed before real users)"],
+  "requiredCredentials": [
+    "SMS/email provider (needed before real users)"
+  ],
   "blockers": [],
   "knownIssues": "docs/KNOWN_ISSUES.md",
-  "technicalDebt": ["in-memory rate limit", "single data key without rotation", "no automated tests"],
-  "readiness": { "regulatory": "NOT_ASSESSED", "clinical": "NOT_REVIEWED", "deployment": "LOCAL_ONLY", "commercial": "NOT_STARTED" },
-  "lastCodeCommit": "bfb831f",
-  "updatedAt": "2026-12-24T17:35:00+05:30"
+  "technicalDebt": [
+    "in-memory rate limit",
+    "single data key without rotation",
+    "no automated tests"
+  ],
+  "readiness": {
+    "regulatory": "NOT_ASSESSED",
+    "clinical": "NOT_REVIEWED",
+    "deployment": "LOCAL_ONLY",
+    "commercial": "NOT_STARTED"
+  },
+  "lastCodeCommit": "8377965",
+  "updatedAt": "2026-12-24T18:30:00+05:30"
 }

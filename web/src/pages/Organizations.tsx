@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import OrgListings from './OrgListings'
 import { Action, Field, Form, List, pretty, Row, Select, useLoad } from '../ui'
 
 const TYPES = ['CLINIC', 'HOSPITAL', 'PHARMACY', 'LABORATORY', 'AMBULANCE', 'HOMECARE', 'THERAPY', 'CORPORATE']
@@ -55,6 +56,7 @@ export default function Organizations() {
         </List>
       </div>
       {selected && <Manage org={selected} key={selected.id} />}
+      {selected?.roles.split(',').includes('ORG_ADMIN') && <OrgListings orgId={selected.id} key={`l-${selected.id}`} />}
       <div className="card">
         <h2>Register a provider organization</h2>
         <Form submit="Register" done="Submitted for platform approval." onSubmit={async (v, f) => { await api('POST', '/organizations', v); f.reset(); setN(n + 1) }}>

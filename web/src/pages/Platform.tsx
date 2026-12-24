@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { Action, Field, Form, List, pretty } from '../ui'
+import Verification from './Verification'
 
 export default function Platform() {
   const { me } = useAuth()
@@ -30,6 +31,7 @@ export default function Platform() {
             </div>)
         }}</List>
       </div>
+      <Verification />
       <div className="card">
         <h2>Users</h2>
         <Form submit="Search" onSubmit={async v => setQ(v.q)}><Field label="Name, email or mobile" name="q" /></Form>
